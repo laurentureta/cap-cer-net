@@ -217,6 +217,30 @@ details>summary{list-style:none;cursor:pointer}details>summary::-webkit-details-
 .person{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:12px;color:#fff;text-align:left;cursor:pointer}
 .person b{display:block;font-weight:600}.person small{color:#9FB2C4;font-size:13px}
 .login .ridges{position:absolute;left:0;right:0;bottom:0;width:100%;height:auto;z-index:1}
+.stars{display:inline-flex;gap:2px;vertical-align:middle}.stars svg.i{width:16px;height:16px;color:#C9D1D9}.stars svg.i.on{fill:#E0A526;color:#E0A526}
+.starpick{display:flex;justify-content:center;gap:8px;margin:10px 0 4px}.starpick button{border:0;background:none;padding:4px;cursor:pointer}.starpick svg.i{width:40px;height:40px;color:#C9D1D9}.starpick svg.i.on{fill:#E0A526;color:#E0A526}
+.qty{display:flex;align-items:center;gap:6px}.qty b{min-width:44px;text-align:center;font-size:17px}
+.qbtn{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--bg);display:grid;place-items:center;cursor:pointer;color:var(--ink)}
+.cell.low .txt b{color:var(--red)}
+#print{display:none}
+@media print{
+ @page{size:A4;margin:14mm}
+ body{background:#fff!important;color:#111}
+ body>*:not(#print){display:none!important}
+ #print{display:block;font-family:var(--font);font-size:10.5pt;color:#1B2B3A}
+ #print .ph{display:flex;align-items:center;gap:12px;border-bottom:2px solid #1F5F8B;padding-bottom:10px;margin-bottom:14px}
+ #print .ph svg{width:42px;height:42px}
+ #print .ph h1{font-size:18pt;margin:0;font-weight:800}#print .ph p{margin:2px 0 0;color:#5B6B7B}
+ #print h2{font-size:13pt;margin:18px 0 6px;color:#1F5F8B;break-after:avoid}
+ #print .meta{color:#5B6B7B;margin:0 0 6px}
+ #print table{width:100%;border-collapse:collapse;margin:6px 0 10px}
+ #print th{text-align:left;font-weight:700;font-size:9pt;color:#5B6B7B;border-bottom:1px solid #C9D1D9;padding:5px 6px}
+ #print td{border-bottom:1px solid #E2E7EC;padding:5px 6px;vertical-align:top}
+ #print tr{break-inside:avoid}
+ #print .sec{break-inside:avoid-page}
+ #print .foot{margin-top:22px;color:#8A98A6;font-size:8.5pt;border-top:1px solid #E2E7EC;padding-top:6px}
+ #print .stars svg.i{width:11px;height:11px}
+}
 .leaflet-popup-content{font-family:var(--font);font-size:14px}.leaflet-popup-content b{display:block;font-size:15px}
 </style>
 </head>
@@ -224,6 +248,7 @@ details>summary{list-style:none;cursor:pointer}details>summary::-webkit-details-
 <div id="app"></div>
 <div id="modal"></div>
 <div id="toast" role="status" aria-live="polite"></div>
+<div id="print"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 'use strict';
@@ -278,6 +303,12 @@ const IC={
  repeat:'<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
  sliders:'<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
  bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+ star:'<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/>',
+ box:'<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/>',
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+ print:'<path d="M6 9V3h12v6M6 18H4.5A1.5 1.5 0 0 1 3 16.5v-6A1.5 1.5 0 0 1 4.5 9h15a1.5 1.5 0 0 1 1.5 1.5v6a1.5 1.5 0 0 1-1.5 1.5H18"/><rect x="6" y="14" width="12" height="7" rx="1"/>',
+ minus:'<path d="M5 12h14"/>',
+ grid:'<rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/>',
  eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'
 };
 const ic=(n,cls='')=>`<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${IC[n]||''}</svg>`;
@@ -336,6 +367,7 @@ const SEED=[
 const COLORS=['#1F5F8B','#2E7D5B','#B97A12','#9C3D6B','#5B4FB3','#3C7A8C','#55606B'];
 function seedRows(){const rows=[];SEED.forEach((r,i)=>{const[label,place,address,sec,lat,lng]=r;const id='c'+pad(i+1);rows.push(['b:'+id,{id,label,place,address,sector:SECTORS[sec],verify:sec!=='LA',lat:lat==null?null:lat,lng:lng==null?null:lng,code:'',access:'',contact:'',notes:'',tasks:null,duration:null,freq:7}])});
 [['patron','Patron','patron'],['laurent','Laurent','employe'],['e2','Employé 2','employe'],['e3','Employé 3','employe'],['e4','Employé 4','employe']].forEach(([id,name,role],i)=>rows.push(['s:'+id,{id,name,role,pin:'',color:COLORS[i%COLORS.length],active:true}]));
+[['Produit vitres','bidons',4,1],['Nettoyant sols','bidons',4,1],['Désinfectant','bidons',3,1],['Sacs poubelle 100 L','rouleaux',10,3],['Microfibres','pièces',20,6],['Serpillières','pièces',10,3],['Gants','paires',12,4],['Essuie-tout','rouleaux',12,4]].forEach(([name,unit,qty,min],i)=>rows.push(['st:p'+(i+1),{id:'p'+(i+1),name,unit,qty,min}]));
 rows.push(['cfg',{start:'08:30',end:'16:00',pause:30,pauseHoliday:60,duration:45,travel:10,tasks:DEFAULT_TASKS,message:''}]);return rows}
 
 /* ================= Stockage & synchronisation ================= */
@@ -381,8 +413,17 @@ const hay=b=>[b.label,b.place,b.address,b.sector,b.notes,b.code].join(' ').toLow
 const addrLine=b=>b.address||b.place||(b.lat!=null?'Repérée par GPS':'Adresse à compléter');
 const tasksOf=b=>(b&&b.tasks&&b.tasks.length)?b.tasks:conf().tasks;
 function lastDoneMap(){const m={};for(const d of all('d:'))for(const it of d.items||[])if(it.status==='done'){const ts=it.t1||0;if(!m[it.b]||ts>m[it.b].ts)m[it.b]={ts,date:d.date,staff:d.staff}}return m}
-function takenToday(except){const m={},t=todayStr();for(const d of all('d:')){if(d.date!==t||d.staff===except)continue;for(const it of d.items||[])if(it.status!=='skip')m[it.b]=d.staff}return m}
+function takenToday(except,t){const m={};t=t||todayStr();for(const d of all('d:')){if(d.date!==t||d.staff===except)continue;for(const it of d.items||[])if(it.status!=='skip')m[it.b]=d.staff}return m}
 function historyOf(bid){const out=[];for(const d of all('d:'))for(const it of d.items||[])if(it.b===bid&&it.status==='done')out.push({...it,date:d.date,staff:d.staff});return out.sort((a,b)=>(b.t1||0)-(a.t1||0))}
+const absentOn=(sid,ds)=>all('a:').find(a=>a.staff===sid&&a.status==='valide'&&a.from<=ds&&a.to>=ds);
+const ABS={conges:'Congés',maladie:'Maladie',autre:'Absence'};
+const fmtRange=(a,b)=>a===b?shortDate(a):`${shortDate(a)} au ${shortDate(b)}`;
+const qKey=(d,s,b)=>`q:${d}:${s}:${b}`;
+const getQ=(d,s,b)=>{const q=DB[qKey(d,s,b)];return q&&!q._del?q:null};
+function stars(n){return `<span class="stars" aria-label="${n} sur 5">${[1,2,3,4,5].map(i=>ic('star',i<=n?'on':'')).join('')}</span>`}
+function avgQ(sid,mo){const qs=all('q:').filter(q=>q.staff===sid&&q.date.startsWith(mo));return qs.length?{avg:qs.reduce((s,q)=>s+q.stars,0)/qs.length,n:qs.length}:null}
+const stockItems=()=>all('st:').sort((a,b)=>a.name.localeCompare(b.name,'fr'));
+const lowStock=()=>stockItems().filter(s=>s.qty<=s.min);
 function workedMin(d){if(!d||!d.dayStart||!d.dayEnd)return null;return Math.max(0,Math.round((d.dayEnd-d.dayStart)/60000)-(d.pause==null?conf().pause:d.pause))}
 function weekMin(sid){const n=new Date(),mon=new Date(n);mon.setDate(n.getDate()-((n.getDay()+6)%7));const a=todayStr(mon),b=todayStr();let t=0;all('d:').filter(d=>d.staff===sid&&d.date>=a&&d.date<=b).forEach(d=>{const w=workedMin(d);if(w)t+=w});return t}
 function freshState(b,ld){const x=ld[b.id];if(!x)return 'never';const n=daysAgo(x.date),f=b.freq||7;return n<=f?'ok':n<=f*2?'soon':'late'}
@@ -413,8 +454,8 @@ function schedule(day){const c=conf();let t=toMin(day.start||c.start),pDone=fals
 
 /* ================= Activité & notifications ================= */
 function events(){const out=[],min=todayStr(new Date(Date.now()-7*864e5));for(const d of all('d:')){if(d.date<min)continue;if(d.dayStart)out.push({ts:d.dayStart,type:'start',staff:d.staff});if(d.dayEnd)out.push({ts:d.dayEnd,type:'end',staff:d.staff,n:d.items.filter(i=>i.status==='done').length});for(const it of d.items||[])if(it.status==='done'&&it.t1)out.push({ts:it.t1,type:'done',staff:d.staff,b:it.b,comment:it.comment})}
- for(const r of all('r:'))if(r.date>=min)out.push({ts:r.ts,type:'rep',staff:r.staff,b:r.b,text:r.text,done:r.done});return out.sort((a,b)=>b.ts-a.ts).slice(0,80)}
-function evText(e){const n=esc(staffName(e.staff)),b=e.b?esc((getB(e.b)||{label:'?'}).label):'';return {start:[`${n} a commencé sa journée`,'clock',''],end:[`${n} a terminé sa journée`,'flag','green'],done:[`${n} a terminé ${b}`,'checkc','green'],rep:[`${n} signale un problème à ${b}`,'alert','red']}[e.type]}
+ for(const r of all('r:'))if(r.date>=min)out.push({ts:r.ts,type:'rep',staff:r.staff,b:r.b,text:r.text,done:r.done});for(const a of all('a:'))if(a.ts&&a.status==='demande')out.push({ts:a.ts,type:'leave',staff:a.staff,text:`${ABS[a.type]}, ${fmtRange(a.from,a.to).toLowerCase()}`});return out.sort((a,b)=>b.ts-a.ts).slice(0,80)}
+function evText(e){const n=esc(staffName(e.staff)),b=e.b?esc((getB(e.b)||{label:'?'}).label):'';return {start:[`${n} a commencé sa journée`,'clock',''],end:[`${n} a terminé sa journée`,'flag','green'],done:[`${n} a terminé ${b}`,'checkc','green'],rep:[`${n} signale un problème à ${b}`,'alert','red'],leave:[`${n} demande une absence`,'sun','amber']}[e.type]}
 const unseen=()=>{const s=ls.get('ccn_seen',0);return events().filter(e=>e.ts>s&&e.staff!==(me()||{}).id).length};
 function bellBtn(){const n=unseen();return `<button id="bellBtn" class="iconbtn" onclick="App.activity()" aria-label="Activité de l'équipe">${ic('bell')}${n?`<span class="count">${n>9?'9+':n}</span>`:''}</button>`}
 function watchEvents(){if(!me()||!isPatron())return;const ev=events().filter(e=>e.staff!==me().id);const top=ev[0];if(!top)return;if(S.lastEvt==null){S.lastEvt=top.ts;return}if(top.ts>S.lastEvt){const fresh=ev.filter(e=>e.ts>S.lastEvt);S.lastEvt=top.ts;const t=evText(fresh[0]);toast(t[0].replace(/&#39;/g,"'").replace(/&amp;/g,'&'),4000);try{if('Notification' in window&&Notification.permission==='granted'&&document.hidden)new Notification('Cap-Cer Net',{body:t[0].replace(/&#39;/g,"'")})}catch(e){}const bb=$('#bellBtn');if(bb)bb.outerHTML=bellBtn()}}
@@ -431,8 +472,8 @@ function render(){const app=$('#app'),m=me();if(!m){app.innerHTML=viewLogin();re
  app.innerHTML=`<header class="top" id="top"><div class="wordmark">${MARK}<span class="wm">Cap-Cer <span>Net</span></span></div>${isPatron()?bellBtn():''}${syncBtn()}<button class="avbtn" onclick="App.tab('set')" aria-label="Mon profil">${avatar(m,'s')}</button></header><main>${(V[S.tab]||viewToday)()}</main>${tabbar()}`;
  hydratePhotos();if(S.tab==='copros'&&S.bView==='map')setTimeout(initMap,30)}
 function softRender(){const a=document.activeElement;if((a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))||$('#modal').innerHTML||(S.tab==='copros'&&S.bView==='map')||S.selOpen){S.dirty=true;return}render()}
-function tabbar(){const t=[['today','cal','Ma journée'],['copros','bldg','Copros']];if(isPatron())t.push(['team','users','Équipe']);t.push(['hist','hist','Historique'],['set','set','Réglages']);return `<nav class="tabs" aria-label="Navigation"><div class="in">${t.map(([k,i,l])=>`<button class="${S.tab===k?'on':''}" onclick="App.tab('${k}')" ${S.tab===k?'aria-current="page"':''}>${ic(i)}${l}</button>`).join('')}</div></nav>`}
-function sheet(head,body,full){$('#modal').innerHTML=`<div class="ov" onclick="if(event.target===this)App.close()"><div class="sheet ${full?'full':''}" role="dialog" aria-modal="true"><div class="grab"></div>${head?`<div class="shead"><div class="txt">${head}</div><button class="close" onclick="App.close()" aria-label="Fermer">${ic('x')}</button></div>`:''}${body}</div></div>`;document.body.classList.add('noscroll');hydratePhotos()}
+function tabbar(){const t=[['today','cal','Ma journée'],['copros','bldg','Copros']];if(isPatron())t.push(['team','users','Équipe']);t.push(['hist','hist','Historique'],['set','grid','Plus']);return `<nav class="tabs" aria-label="Navigation"><div class="in">${t.map(([k,i,l])=>`<button class="${S.tab===k?'on':''}" onclick="App.tab('${k}')" ${S.tab===k?'aria-current="page"':''}>${ic(i)}${l}</button>`).join('')}</div></nav>`}
+function sheet(head,body,full,keep){const ex=$('#modal .sheet');if(keep&&ex){const st=ex.scrollTop;ex.innerHTML=`<div class="grab"></div>${head?`<div class="shead"><div class="txt">${head}</div><button class="close" onclick="App.close()" aria-label="Fermer">${ic('x')}</button></div>`:''}${body}`;ex.scrollTop=st;hydratePhotos();return}$('#modal').innerHTML=`<div class="ov" onclick="if(event.target===this)App.close()"><div class="sheet ${full?'full':''}" role="dialog" aria-modal="true"><div class="grab"></div>${head?`<div class="shead"><div class="txt">${head}</div><button class="close" onclick="App.close()" aria-label="Fermer">${ic('x')}</button></div>`:''}${body}</div></div>`;document.body.classList.add('noscroll');hydratePhotos()}
 const cell=(o)=>{const tag=o.href?'a':o.on?'button':'div';return `<${tag} class="cell ${o.cls||''}" ${o.href?`href="${o.href}" target="_blank" rel="noopener"`:''} ${o.on?`onclick="${o.on}"`:''}>${o.ico?`<span class="ico ${o.tone||''}">${ic(o.ico)}</span>`:''}<span class="txt"><b>${o.t}</b>${o.s?`<small>${o.s}</small>`:''}</span>${o.v!=null?`<span class="val">${o.v}</span>`:''}${o.chev?`<span class="chev">${ic('right')}</span>`:''}</${tag}>`};
 
 /* ================= Connexion ================= */
@@ -442,12 +483,13 @@ function viewLogin(){const st=staff();return `<div class="login"><div class="in"
 function viewToday(){const c=conf(),t=todayStr(),hol=holidayName(t),m=me(),day=DB[dayKey(t,m.id)];
  if(S.selOpen)return viewSelect();
  let h=`<div class="title"><h1>Bonjour ${esc(m.name)}</h1><p>${longDate(t)}${hol?`, jour férié (${esc(hol)})`:''}</p></div>`;
+ const ab=absentOn(m.id,t);if(ab)h+=`<div class="notice">${ic('sun')}<div><b>${ABS[ab.type]}</b><p>Tu es noté absent jusqu'au ${shortDate(ab.to)}. Bon repos.</p></div></div>`;
  if(c.message)h+=`<div class="notice">${ic('mega')}<div><b>Message du patron</b><p>${esc(c.message)}</p></div></div>`;
  if(!day||!day.items.length)return h+`<div class="group empty">${ART_EMPTY}<h2>Ta journée n'est pas encore prête</h2><p>Coche les copros que tu fais aujourd'hui. L'appli calcule les horaires, place la pause et choisit le meilleur trajet.</p><button class="btn primary block" onclick="App.openSel()">${ic('tasks')}Préparer ma journée</button></div>${teamMini()}`;
  return h+viewPlan(day)}
 function teamMini(){const t=todayStr();const r=staff().filter(s=>s.id!==me().id).map(s=>{const d=DB[dayKey(t,s.id)];if(!d||!d.items.length)return '';const a=d.items.filter(i=>i.status!=='skip');return cell({t:esc(s.name),s:`${a.filter(i=>i.status==='done').length} sur ${a.length} terminées`,v:''}).replace('<span class="txt">',avatar(s,'s')+'<span class="txt">')}).join('');return r?`<div class="gt">Aujourd'hui dans l'équipe</div><div class="group">${r}</div>`:''}
 function viewPlan(d){const c=conf(),sc=schedule(d),act=d.items.filter(i=>i.status!=='skip'),done=act.filter(i=>i.status==='done').length,over=sc.end-toMin(c.end),closed=d.status==='closed';
- let h=`<div class="strip">${act.map(i=>`<i class="${i.status}"></i>`).join('')}</div><div class="stripmeta"><span><b>${done} sur ${act.length}</b> terminées</span><span class="tnum">Fin prévue <b>${fromMin(sc.end)}</b>${over>0?` <span class="badge red plain">+${over} min</span>`:''}</span></div>`;
+ let h=(d.byPatron&&d.byPatron!==me().id?`<p class="mut small" style="margin:0 0 8px">Planning préparé par ${esc(staffName(d.byPatron))}</p>`:'')+`<div class="strip">${act.map(i=>`<i class="${i.status}"></i>`).join('')}</div><div class="stripmeta"><span><b>${done} sur ${act.length}</b> terminées</span><span class="tnum">Fin prévue <b>${fromMin(sc.end)}</b>${over>0?` <span class="badge red plain">+${over} min</span>`:''}</span></div>`;
  const curRow=sc.rows.find(r=>r.it&&!r.skip&&r.it.status==='doing')||sc.rows.find(r=>r.it&&!r.skip&&r.it.status==='todo');
  if(closed){const w=workedMin(d);h+=`<div class="now donepanel"><div class="ridge" style="color:#fff">${RIDGE}</div><div class="when">${ic('checkc')}Journée terminée</div><h3>${plural(done,'copro')} faite${done>1?'s':''}</h3><div class="ad tnum">${hhmm(d.dayStart)} à ${hhmm(d.dayEnd)}${w!=null?`, ${fmtDur(w)} travaillées`:''}</div><div class="btnrow"><button class="btn ghost" onclick="App.reopenDay()">${ic('undo')}Rouvrir la journée</button></div></div>`}
  else if(curRow){const it=curRow.it,b=getB(it.b)||{id:it.b,label:'Copro supprimée',sector:''},i=curRow.i,doing=it.status==='doing';
@@ -464,13 +506,13 @@ function planRow(r){if(r.pause)return `<div class="trow pause"><div class="tt tn
  return `<button class="trow ${it.status}" onclick="App.itemMenu(${i})"><div class="tt tnum">${fromMin(r.t0)}<small>${fromMin(r.t1)}</small></div><div class="rail"><i></i></div><div class="tb"><span class="txt"><b class="ell">${esc(b.label)}</b><small class="ell">${sub}</small></span>${b.code&&it.status!=='done'?`<span class="badge amber plain tnum">${ic('key')}${esc(b.code)}</span>`:''}<span class="chev" style="color:var(--faint)">${ic('more')}</span></div></button>`}
 
 /* ---- Sélection ---- */
-function viewSelect(){S._secs=sectorsList();return `<div class="backbar"><button class="link" onclick="App.cancelSel()">${ic('left')}Retour</button></div><div class="title"><h1>Copros du jour</h1><p>Coche ce que tu fais aujourd'hui, puis appuie sur Terminé.</p></div>
+function viewSelect(){S._secs=sectorsList();const F=S.selFor;return `<div class="backbar"><button class="link" onclick="App.cancelSel()">${ic('left')}Retour</button></div><div class="title"><h1>${F?'Planning de '+esc(staffName(F.staff)):'Copros du jour'}</h1><p>${F?`${longDate(F.date)}. Coche ses copros, puis appuie sur Terminé.`:"Coche ce que tu fais aujourd'hui, puis appuie sur Terminé."}</p></div>
  <div class="search">${ic('search')}<input class="inp" type="search" placeholder="Nom, rue, secteur" value="${esc(S.selQ)}" oninput="App.selSearch(this.value)" aria-label="Rechercher"></div>
  <div class="chips"><button class="chip ${S.selSector==='all'?'on':''}" onclick="App.selSector(-1)">Tous les secteurs</button>${S._secs.map((s,i)=>`<button class="chip ${S.selSector===s?'on':''}" onclick="App.selSector(${i})">${esc(s)}</button>`).join('')}</div>
  <div class="seg" style="margin-top:12px" role="group" aria-label="Tri">${[['prio','Priorité'],['name','A à Z'],['sector','Par secteur']].map(([v,l])=>`<button class="${S.selSort===v?'on':''}" onclick="App.selSort('${v}')">${l}</button>`).join('')}</div>
  <label class="toggle" style="margin:12px 2px 4px"><input type="checkbox" ${S.selHide?'checked':''} onchange="App.selHide(this.checked)">Masquer celles faites hier</label>
  <div class="group" id="selList" style="margin-top:8px">${selListHTML()}</div><div class="selbar" id="selFoot">${selFootHTML()}</div>`}
-function selListHTML(){const ld=lastDoneMap(),tk=takenToday(me().id),q=S.selQ.toLowerCase().trim(),yd=todayStr(new Date(Date.now()-864e5));
+function selListHTML(){const F=S.selFor,ld=lastDoneMap(),tk=takenToday(F?F.staff:me().id,F?F.date:null),q=S.selQ.toLowerCase().trim(),yd=todayStr(new Date(Date.now()-864e5));
  let L=buildings().filter(b=>(S.selSector==='all'||b.sector===S.selSector)&&(!q||hay(b).includes(q)));
  if(S.selHide)L=L.filter(b=>!(ld[b.id]&&ld[b.id].date>=yd));
  const sc=b=>{const x=ld[b.id];return x?daysAgo(x.date)-(b.freq||7):999};
@@ -482,7 +524,7 @@ function selListHTML(){const ld=lastDoneMap(),tk=takenToday(me().id),q=S.selQ.to
   return `<label class="pick ${on?'on':''}"><input type="checkbox" ${on?'checked':''} onchange="App.toggleSel('${b.id}',this)"><span class="box">${ic('check')}</span><span class="txt"><b>${esc(b.label)}</b><small>${esc(addrLine(b))}, ${esc(b.sector)}</small><span class="badges">${tg}</span></span></label>`}).join('')}
 function selFootHTML(){const c=conf(),n=S.sel.size;let tot=0;S.sel.forEach(id=>{const b=getB(id);tot+=(b&&b.duration)||c.duration});tot+=Math.max(0,n-1)*c.travel;
  const p=holidayName(todayStr())?c.pauseHoliday:c.pause,avail=toMin(c.end)-toMin(c.start)-p,pct=Math.min(100,Math.round(tot/avail*100));
- return `<div class="cap"><span><b>${n} cochée${n>1?'s':''}</b></span><span class="tnum">${fmtDur(tot)} sur ${fmtDur(avail)} disponibles</span></div><div class="meter"><i style="width:${pct}%;background:${tot>avail?'var(--red)':'var(--pine)'}"></i></div><button class="btn primary block" onclick="App.makePlan()" ${n?'':'disabled style="opacity:.5"'}>${ic('check')}Terminé, créer mon planning</button>`}
+ return `<div class="cap"><span><b>${n} cochée${n>1?'s':''}</b></span><span class="tnum">${fmtDur(tot)} sur ${fmtDur(avail)} disponibles</span></div><div class="meter"><i style="width:${pct}%;background:${tot>avail?'var(--red)':'var(--pine)'}"></i></div><button class="btn primary block" onclick="App.makePlan()" ${n?'':'disabled style="opacity:.5"'}>${ic('check')}Terminé, créer ${S.selFor?'son':'mon'} planning</button>`}
 
 /* ================= Copros ================= */
 function viewCopros(){S._secs=sectorsList();const n=buildings().length;return `<div class="title"><div class="row"><div><h1>Copropriétés</h1><p>${n} adresses suivies</p></div><button class="btn sm primary" onclick="App.editB('')">${ic('plus')}Ajouter</button></div></div>
@@ -517,7 +559,7 @@ function ficheBody(id){const b=getB(id),c=conf(),hist=historyOf(id).slice(0,10),
   ${cell({ico:'map',t:'Autres GPS',v:`<a class="btn sm" href="${navUrl(b,'w')}" target="_blank" rel="noopener">Waze</a> <a class="btn sm" href="${navUrl(b,'a')}" target="_blank" rel="noopener">Plans</a>`})}
  </div>
  ${reps.length?`<div class="gt">Signalements en cours</div><div class="group">${reps.map(repCell).join('')}</div>`:''}
- <div class="gt">Derniers passages</div><div class="group">${hist.length?hist.map(x=>cell({ico:'checkc',tone:'green',t:`${shortDate(x.date)}, ${esc(staffName(x.staff))}`,s:`<span class="tnum">${hhmm(x.t0)} à ${hhmm(x.t1)}</span>${x.checks&&x.checks.length?`<br>${x.checks.map(esc).join(', ')}`:''}${x.comment?`<br>« ${esc(x.comment)} »`:''}`})).join(''):`<p class="mut" style="padding:16px;margin:0">Aucun passage enregistré pour l'instant.</p>`}</div>`}
+ <div class="gt">Derniers passages</div><div class="group">${hist.length?hist.map(x=>{const q=getQ(x.date,x.staff,id);return cell({ico:'checkc',tone:'green',t:`${shortDate(x.date)}, ${esc(staffName(x.staff))}`,s:`<span class="tnum">${hhmm(x.t0)} à ${hhmm(x.t1)}</span>${x.checks&&x.checks.length?`<br>${x.checks.map(esc).join(', ')}`:''}${x.comment?`<br>« ${esc(x.comment)} »`:''}${q&&q.comment?`<br>Patron : « ${esc(q.comment)} »`:''}`,v:q?`<span ${isPatron()?`onclick="App.rate('${x.date}','${x.staff}','${id}')"`:''}>${stars(q.stars)}</span>`:isPatron()?`<button class="btn sm" onclick="App.rate('${x.date}','${x.staff}','${id}')">${ic('star')}Noter</button>`:''})}).join(''):`<p class="mut" style="padding:16px;margin:0">Aucun passage enregistré pour l'instant.</p>`}</div>`}
 function repCell(r){const b=getB(r.b)||{label:'?'};return `<div class="cell" style="align-items:flex-start"><span class="ico red">${ic('alert')}</span><span class="txt"><b>${esc(b.label)}</b><small>${esc(staffName(r.staff))}, ${shortDate(r.date)} à ${hhmm(r.ts)}</small><p class="pre" style="margin:6px 0 0">${esc(r.text)}</p>${r.photo?`<img src="${r.photo}" alt="" style="width:100%;border-radius:12px;margin-top:8px">`:''}<button class="btn sm" style="margin-top:10px" onclick="App.resolve('${r.id}')">${ic('check')}Marquer comme réglé</button></span></div>`}
 
 /* ================= Équipe ================= */
@@ -526,13 +568,19 @@ function viewTeam(){const t=todayStr(),ld=lastDoneMap(),st=staff();let tDone=0,t
  const reps=all('r:').filter(r=>!r.done).sort((a,b)=>b.ts-a.ts);
  let h=`<div class="title"><div class="row"><div><h1>Équipe</h1><p>${longDate(t)}, en direct</p></div><button class="btn sm" onclick="App.syncNow()">${ic('refresh')}Actualiser</button></div></div>
  <div class="stats"><div><b class="tnum">${tDone}/${tAll}</b><small>copros faites</small></div><div><b>${working}</b><small>au travail</small></div><div><b style="color:${reps.length?'var(--red)':'inherit'}">${reps.length}</b><small>signalements</small></div></div>
+ <button class="btn primary block" style="margin-top:14px" onclick="App.planFor()">${ic('cal')}Préparer un planning</button>
  <div class="gt">Avancement</div><div class="group">${st.map(s=>staffRow(s,DB[dayKey(t,s.id)])).join('')}</div>`;
+ const prep=all('d:').filter(d=>d.date>t&&d.byPatron&&d.items.length).sort((a,b)=>a.date.localeCompare(b.date)||staffName(a.staff).localeCompare(staffName(b.staff)));
+ if(prep.length)h+=`<div class="gt">Plannings préparés</div><div class="group">${prep.map(d=>{const s=DB['s:'+d.staff]||{name:'?'};return `<button class="cell" onclick="App.staffDay('${d.staff}','${d.date}')">${avatar(s,'s')}<span class="txt"><b>${esc(s.name)}</b><small>${shortDate(d.date)}, ${plural(d.items.length,'copro')}</small></span><span class="chev">${ic('right')}</span></button>`}).join('')}</div>`;
+ const pend=all('a:').filter(a=>a.status==='demande');if(pend.length)h+=`<div class="gt">Demandes d'absence</div><div class="group">${pend.map(leaveCell).join('')}</div>`;
+ const low=lowStock();if(low.length)h+=`<div class="gt">Stock à racheter</div><div class="group">${low.map(s=>cell({ico:'box',tone:'red',t:esc(s.name),s:`Il reste ${s.qty} ${esc(s.unit)}`,on:'App.stock()',chev:1})).join('')}</div>`;
  if(reps.length)h+=`<div class="gt">Signalements à traiter</div><div class="group">${reps.map(repCell).join('')}</div>`;
  const late=buildings().filter(b=>['late','never'].includes(freshState(b,ld))).sort((a,b)=>{const x=ld[a.id],y=ld[b.id];return (x?x.ts:0)-(y?y.ts:0)});
  h+=`<div class="gt"><span>Copros en retard</span><span>${late.length}</span></div><div class="group">${late.slice(0,S.lateAll?999:6).map(b=>{const x=ld[b.id];return `<button class="cell" onclick="App.openB('${b.id}')"><i class="fresh" style="background:${FRESH[freshState(b,ld)][0]}"></i><span class="txt"><b class="ell">${esc(b.label)}</b><small>${x?'Dernier passage '+agoTxt(daysAgo(x.date)):'Jamais faite'}</small></span><span class="chev">${ic('right')}</span></button>`}).join('')||'<p class="mut" style="padding:16px;margin:0">Tout est à jour.</p>'}${late.length>6&&!S.lateAll?`<button class="cell" onclick="S.lateAll=true;render()"><span class="txt" style="color:var(--lake);font-weight:600">Voir les ${late.length} copros</span></button>`:''}</div>
- <div class="gt">Heures cette semaine</div><div class="group">${st.map(s=>`<div class="cell">${avatar(s,'s')}<span class="txt"><b>${esc(s.name)}</b></span><span class="val tnum" style="color:var(--ink);font-weight:700">${fmtDur(weekMin(s.id))}</span></div>`).join('')}</div>`;
+ <div class="gt">Heures cette semaine</div><div class="group">${st.map(s=>`<div class="cell">${avatar(s,'s')}<span class="txt"><b>${esc(s.name)}</b></span><span class="val tnum" style="color:var(--ink);font-weight:700">${fmtDur(weekMin(s.id))}</span></div>`).join('')}</div>
+ <div class="gt">Qualité ce mois-ci</div><div class="group">${st.map(s=>{const q=avgQ(s.id,t.slice(0,7));return `<div class="cell">${avatar(s,'s')}<span class="txt"><b>${esc(s.name)}</b><small>${q?plural(q.n,'passage')+' noté'+(q.n>1?'s':''):'Aucune note'}</small></span>${q?`<span class="val">${stars(Math.round(q.avg))} <b class="tnum" style="color:var(--ink)">${q.avg.toFixed(1)}</b></span>`:''}</div>`}).join('')}</div>`;
  return h}
-function staffRow(s,d){const a=d?d.items.filter(i=>i.status!=='skip'):[],done=a.filter(i=>i.status==='done').length,doing=a.find(i=>i.status==='doing');let st='Pas encore de planning';
+function staffRow(s,d){const ab=absentOn(s.id,todayStr());if(ab)return `<div class="cell">${avatar(s)}<span class="txt"><b>${esc(s.name)}</b><small>${ABS[ab.type]} jusqu'au ${shortDate(ab.to)}</small></span><span class="ico amber">${ic('sun')}</span></div>`;const a=d?d.items.filter(i=>i.status!=='skip'):[],done=a.filter(i=>i.status==='done').length,doing=a.find(i=>i.status==='doing');let st='Pas encore de planning';
  if(d&&d.status==='closed')st=`Journée terminée à ${hhmm(d.dayEnd)}`;else if(doing)st=`Chez ${esc((getB(doing.b)||{}).label||'?')} depuis ${hhmm(doing.t0)}`;else if(d&&d.dayStart){const last=a.filter(i=>i.status==='done').sort((x,y)=>y.t1-x.t1)[0];st=last?`A fini ${esc((getB(last.b)||{}).label)} à ${hhmm(last.t1)}`:`Au travail depuis ${hhmm(d.dayStart)}`}else if(a.length)st='Planning prêt, pas commencé';
  return `<button class="cell" onclick="App.staffDay('${s.id}')" style="align-items:flex-start">${avatar(s)}<span class="txt"><b>${esc(s.name)}</b><small>${st}</small>${a.length?`<span class="prog">${a.map(i=>`<i class="${i.status}"></i>`).join('')}</span>`:''}</span><span class="val tnum" style="color:var(--ink);font-weight:700">${a.length?`${done}/${a.length}`:''}</span></button>`}
 
@@ -545,8 +593,25 @@ function viewHist(){const ds=S.histDate,m=me(),P=isPatron(),mo=todayStr().slice(
  if(holidayName(ds))h+=`<p class="mut small" style="margin-top:10px">Jour férié : ${esc(holidayName(ds))}</p>`;
  if(!days.length)h+=`<div class="group" style="margin-top:14px"><p class="mut" style="padding:22px;margin:0;text-align:center">Aucune journée enregistrée le ${longDate(ds).toLowerCase()}.</p></div>`;
  days.sort((a,b)=>staffName(a.staff).localeCompare(staffName(b.staff))).forEach(d=>{const w=workedMin(d),done=d.items.filter(i=>i.status==='done'),s=DB['s:'+d.staff]||{name:'?'};
-  h+=`<div class="gt"><span>${esc(s.name)}</span><span class="tnum">${d.dayStart?hhmm(d.dayStart):'–'} à ${d.dayEnd?hhmm(d.dayEnd):'en cours'}</span></div><div class="group">${cell({ico:'clock',t:'Temps travaillé',s:`Pause de ${d.pause==null?conf().pause:d.pause} min`,v:w!=null?`<b style="color:var(--ink)">${fmtDur(w)}</b>`:'En cours'})}${done.map(it=>cell({ico:'checkc',tone:'green',t:esc((getB(it.b)||{label:'?'}).label),s:`<span class="tnum">${hhmm(it.t0)} à ${hhmm(it.t1)}</span>${it.comment?`<br>« ${esc(it.comment)} »`:''}`})).join('')}</div>`});
- h+=`<button class="btn block" style="margin-top:20px" onclick="App.exportCSV()">${ic('download')}Exporter le mois (tableur)</button>`;return h}
+  h+=`<div class="gt"><span>${esc(s.name)}</span><span class="tnum">${d.dayStart?hhmm(d.dayStart):'–'} à ${d.dayEnd?hhmm(d.dayEnd):'en cours'}</span></div><div class="group">${cell({ico:'clock',t:'Temps travaillé',s:`Pause de ${d.pause==null?conf().pause:d.pause} min`,v:w!=null?`<b style="color:var(--ink)">${fmtDur(w)}</b>`:'En cours'})}${done.map(it=>{const q=getQ(d.date,d.staff,it.b);return cell({ico:'checkc',tone:'green',t:esc((getB(it.b)||{label:'?'}).label),s:`<span class="tnum">${hhmm(it.t0)} à ${hhmm(it.t1)}</span>${it.comment?`<br>« ${esc(it.comment)} »`:''}${q&&q.comment?`<br>Patron : « ${esc(q.comment)} »`:''}`,v:q?`<span ${P?`onclick="App.rate('${d.date}','${d.staff}','${it.b}')"`:''}>${stars(q.stars)}</span>`:P?`<button class="btn sm" onclick="App.rate('${d.date}','${d.staff}','${it.b}')">${ic('star')}Noter</button>`:''})}).join('')}</div>`});
+ h+=`<div class="btnrow" style="margin-top:20px"><button class="btn" onclick="App.exportCSV()">${ic('download')}Tableur</button><button class="btn primary" onclick="App.monthReport()">${ic('print')}Rapport PDF</button></div>`;return h}
+
+/* ================= Congés, stock, rapport ================= */
+function leaveCell(a){const s=DB['s:'+a.staff]||{name:'?'},P=isPatron(),stt={demande:['En attente','amber'],valide:['Validé','green'],refuse:['Refusé','red']}[a.status];
+ return `<div class="cell" style="align-items:flex-start">${avatar(s,'s')}<span class="txt"><b>${esc(s.name)}, ${ABS[a.type]}</b><small class="tnum">${fmtRange(a.from,a.to)}${a.note?`<br>« ${esc(a.note)} »`:''}</small><span class="badges"><span class="badge ${stt[1]}">${stt[0]}</span></span>${P&&a.status==='demande'?`<span class="btnrow" style="margin-top:10px"><button class="btn sm" onclick="App.leaveSet('${a.id}','refuse')">Refuser</button><button class="btn sm success" onclick="App.leaveSet('${a.id}','valide')">${ic('check')}Valider</button></span>`:''}</span>${P||a.status==='demande'?`<button class="close" style="background:none" onclick="App.leaveDel('${a.id}')" aria-label="Supprimer">${ic('trash')}</button>`:''}</div>`}
+function stockBody(){const P=isPatron(),L=stockItems();return `${L.length?`<div class="group">${L.map(s=>{const low=s.qty<=s.min;return `<div class="cell ${low?'low':''}"><span class="txt" ${P?`onclick="App.stockEdit('${s.id}')" style="cursor:pointer"`:''}><b>${esc(s.name)}</b><small>${low?'À racheter, ':''}minimum ${s.min} ${esc(s.unit)}</small></span><span class="qty"><button class="qbtn" onclick="App.stockAdj('${s.id}',-1)" aria-label="Retirer un">${ic('minus')}</button><b class="tnum">${s.qty}</b><button class="qbtn" onclick="App.stockAdj('${s.id}',1)" aria-label="Ajouter un">${ic('plus')}</button></span></div>`}).join('')}</div>`:'<div class="group"><p class="mut" style="padding:20px;margin:0;text-align:center">Aucun produit suivi.</p></div>'}${P?`<button class="btn block" style="margin-top:12px" onclick="App.stockEdit('')">${ic('plus')}Ajouter un produit</button>`:''}<p class="mut xs" style="margin-top:12px">Quand tu prends un produit, appuie sur moins. Le patron est prévenu dès qu'un produit passe sous le minimum.</p>`}
+function reportHTML(mo,bid){const P=isPatron(),moName=cap(new Date(mo+'-01T12:00').toLocaleDateString('fr-FR',{month:'long',year:'numeric'}));
+ const pass=[];for(const d of all('d:'))if(d.date.startsWith(mo))for(const it of d.items||[])if(it.status==='done'&&(!bid||it.b===bid))pass.push({...it,date:d.date,staff:d.staff});
+ pass.sort((a,b)=>a.date.localeCompare(b.date)||(a.t0||0)-(b.t0||0));
+ const by={};pass.forEach(x=>{(by[x.b]=by[x.b]||[]).push(x)});
+ const head=`<div class="ph">${MARK}<div><h1>${bid?'Rapport d\'entretien':'Rapport mensuel'}</h1><p>Cap-Cer Net, ${moName}${bid?', '+esc(getB(bid).label):''}</p></div></div>`;
+ const section=id=>{const b=getB(id)||{label:'?',sector:''},L=by[id]||[],reps=all('r:').filter(r=>r.b===id&&r.date.startsWith(mo));return `<div class="sec"><h2>${esc(b.label)}</h2><p class="meta">${esc([b.place,b.address,b.sector].filter(Boolean).join(', '))}. ${plural(L.length,'passage')} en ${moName.toLowerCase()}.</p>${L.length?`<table><thead><tr><th>Date</th><th>Agent</th><th>Horaires</th><th>Tâches réalisées</th><th>Contrôle</th></tr></thead><tbody>${L.map(x=>{const q=getQ(x.date,x.staff,id);return `<tr><td>${shortDate(x.date)}</td><td>${esc(staffName(x.staff))}</td><td class="tnum">${hhmm(x.t0)} - ${hhmm(x.t1)}</td><td>${(x.checks&&x.checks.length?x.checks:['Entretien courant']).map(esc).join(', ')}${x.comment?`<br><i>${esc(x.comment)}</i>`:''}</td><td>${q?stars(q.stars):''}</td></tr>`}).join('')}</tbody></table>`:'<p class="meta">Aucun passage enregistré ce mois-ci.</p>'}${reps.length?`<p class="meta"><b>Problèmes signalés :</b> ${reps.map(r=>`${shortDate(r.date)} : ${esc(r.text)}${r.done?' (réglé)':''}`).join(' ; ')}</p>`:''}</div>`};
+ let body='';
+ if(bid)body=section(bid);
+ else{const ids=buildings().map(b=>b.id);body+=`<h2>Synthèse</h2><table><thead><tr><th>Copropriété</th><th>Secteur</th><th>Passages</th><th>Dernier passage</th><th>Note moyenne</th></tr></thead><tbody>${ids.map(id=>{const b=getB(id),L=by[id]||[],qs=L.map(x=>getQ(x.date,x.staff,id)).filter(Boolean),avg=qs.length?qs.reduce((s,q)=>s+q.stars,0)/qs.length:0;return `<tr><td>${esc(b.label)}</td><td>${esc(b.sector)}</td><td class="tnum">${L.length}</td><td>${L.length?shortDate(L[L.length-1].date):'-'}</td><td>${avg?stars(Math.round(avg))+' '+avg.toFixed(1):'-'}</td></tr>`}).join('')}</tbody></table>`;
+  if(P){const days=all('d:').filter(d=>d.date.startsWith(mo));body+=`<h2>Équipe</h2><table><thead><tr><th>Agent</th><th>Jours travaillés</th><th>Heures</th><th>Copros faites</th><th>Note moyenne</th></tr></thead><tbody>${staff().map(s=>{const D=days.filter(d=>d.staff===s.id),w=D.reduce((t,d)=>t+(workedMin(d)||0),0),n=D.reduce((t,d)=>t+d.items.filter(i=>i.status==='done').length,0),q=avgQ(s.id,mo);return `<tr><td>${esc(s.name)}</td><td class="tnum">${D.filter(d=>d.dayEnd).length}</td><td class="tnum">${fmtDur(w)}</td><td class="tnum">${n}</td><td>${q?q.avg.toFixed(1)+' / 5':'-'}</td></tr>`}).join('')}</tbody></table>`}
+  body+=ids.filter(id=>by[id]).map(section).join('')}
+ return head+body+`<div class="foot">Document généré le ${new Date().toLocaleDateString('fr-FR')} par Cap-Cer Net.</div>`}
 
 /* ================= Réglages ================= */
 function sqlScript(team){const t=String(team||'TON-CODE-EQUIPE').replace(/'/g,"''");return `-- Cap-Cer Net : à coller dans Supabase > SQL Editor, puis Run
@@ -569,7 +634,13 @@ create policy ccn_team on public.ccn_store for all to anon, authenticated
   with check ((current_setting('request.headers', true)::json ->> 'x-ccn-team') = '${t}');
 grant select, insert, update, delete on public.ccn_store to anon, authenticated;`}
 function viewSettings(){const c=conf(),m=me(),P=isPatron(),on=Sync.on();
- let h=`<div class="title"><h1>Réglages</h1></div>
+ const low=lowStock().length,pend=all('a:').filter(a=>a.status==='demande'&&(P||a.staff===m.id)).length;
+ let h=`<div class="title"><h1>Plus</h1></div>
+ <div class="group">${P?cell({ico:'cal',t:'Préparer un planning',s:'Choisir les copros d\'un employé',on:'App.planFor()',chev:1}):''}
+  ${cell({ico:'print',t:'Rapport mensuel',s:'PDF à imprimer ou envoyer au syndic',on:'App.monthReport()',chev:1})}
+  ${cell({ico:'box',tone:low?'red':'green',t:'Stock de produits',s:low?`${plural(low,'produit')} à racheter`:'Tout est en stock',on:'App.stock()',chev:1})}
+  ${cell({ico:'sun',tone:'amber',t:'Congés et absences',s:pend?`${plural(pend,'demande')} en attente`:'Demander ou consulter',on:'App.leaves()',chev:1})}</div>
+ <div class="gt">Mon profil</div>
  <div class="group"><div class="cell">${avatar(m)}<span class="txt"><b>${esc(m.name)}</b><small>${P?'Patron':'Employé'}</small></span></div>
   ${cell({ico:'logout',tone:'grey',t:"Changer d'utilisateur",on:'App.logout()',chev:1})}
   ${cell({ico:'nav',t:'Application GPS',v:NAVNAME[myNav()],on:'App.pickNav()',chev:1})}</div>`;
@@ -581,7 +652,7 @@ function viewSettings(){const c=conf(),m=me(),P=isPatron(),on=Sync.on();
   ${cell({ico:'tasks',tone:'green',t:'Tâches par défaut',v:String(c.tasks.length),on:'App.editHours()',chev:1})}</div>`}
  h+=`<div class="gt">Synchronisation</div><div class="group">${cell({ico:'cloud',tone:on?(S.sync==='ok'?'green':'red'):'grey',t:on?(S.sync==='ok'?'Connectée à la base équipe':'Hors ligne, envoi en attente'):'Mode local',s:on?(S.sync==='ok'?"Toute l'équipe voit les mêmes données":explainErr(S.syncMsg)):'Les données restent sur ce téléphone',on:'App.syncSetup()',chev:1})}${on&&P?cell({ico:'link',t:"Lien d'installation pour l'équipe",s:'À envoyer en privé à tes employés',on:'App.copyInvite()',chev:1}):''}</div>
  <div class="gt">Données</div><div class="group">${cell({ico:'download',tone:'grey',t:'Faire une sauvegarde',on:'App.exportJSON()',chev:1})}${cell({ico:'upload',tone:'grey',t:'Restaurer une sauvegarde',on:'App.importJSON()',chev:1})}${P?cell({ico:'trash',tone:'red',t:'Réinitialiser ce téléphone',cls:'danger',on:'App.resetLocal()'}):''}</div>
- <p class="mut xs" style="text-align:center;margin:26px 0 8px">Cap-Cer Net, version 2.0</p>`;
+ <p class="mut xs" style="text-align:center;margin:26px 0 8px">Cap-Cer Net, version 3.0</p>`;
  return h}
 function explainErr(m){m=String(m||'');if(/42P01|PGRST205|does not exist|Could not find the table/i.test(m))return "La table n'existe pas encore : lance le script SQL dans Supabase";if(/401|403|42501|row-level|Invalid API key|JWT/i.test(m))return 'Clé ou code équipe refusé : vérifie que le code est le même que dans le script SQL';if(/Failed to fetch|NetworkError|Load failed|TypeError/i.test(m))return 'Pas de réseau ou adresse du projet incorrecte';return m.slice(0,160)||'Erreur inconnue'}
 
@@ -598,18 +669,18 @@ const App={
  syncInfo(){if(!Sync.on())return this.syncSetup();const n=Object.keys(pending).length;sheet(`<h2>${S.sync==='ok'?'Synchronisé':'Hors ligne'}</h2><p>${S.sync==='ok'?"Tes changements sont visibles par toute l'équipe.":explainErr(S.syncMsg)}</p>`,`<div class="group">${cell({ico:'cloud',tone:S.sync==='ok'?'green':'red',t:n?`${plural(n,'changement')} en attente d'envoi`:'Rien en attente',s:n?'Ils partiront dès que le réseau revient':''})}</div><button class="btn primary block" style="margin-top:14px" onclick="App.close();App.syncNow()">${ic('refresh')}Synchroniser maintenant</button>`)},
  async syncNow(){if(!Sync.on()){toast('Mode local : connecte la base dans Réglages');return}await flush();const n=await pull(false);if(n>=0){S.dirty=false;render();toast('Données à jour')}else toast(explainErr(S.syncMsg),4000)},
  /* sélection */
- openSel(){const d=myDay();S.sel=new Set(d?d.items.filter(i=>i.status!=='skip').map(i=>i.b):[]);S.selOpen=true;S.selQ='';window.scrollTo(0,0);render()},
- cancelSel(){S.selOpen=false;render()},
+ openSel(){S.selFor=null;const d=myDay();S.sel=new Set(d?d.items.filter(i=>i.status!=='skip').map(i=>i.b):[]);S.selOpen=true;S.selQ='';window.scrollTo(0,0);render()},
+ cancelSel(){S.selOpen=false;if(S.selFor){S.selFor=null;S.tab='team'}render()},
  toggleSel(id,el){S.sel.has(id)?S.sel.delete(id):S.sel.add(id);el.closest('.pick').classList.toggle('on',S.sel.has(id));$('#selFoot').innerHTML=selFootHTML()},
  selSearch(v){S.selQ=v;$('#selList').innerHTML=selListHTML()},
  selSector(i){S.selSector=i<0?'all':S._secs[i];render()},
  selSort(v){S.selSort=v;render()},
  selHide(v){S.selHide=v;$('#selList').innerHTML=selListHTML()},
- async makePlan(){if(!S.sel.size)return toast('Coche au moins une copro');const t=todayStr(),m=me(),c=conf();
-  let day=DB[dayKey(t,m.id)]||{date:t,staff:m.id,start:c.start,pause:holidayName(t)?c.pauseHoliday:c.pause,items:[],status:'plan'};
+ async makePlan(){if(!S.sel.size)return toast('Coche au moins une copro');const F=S.selFor,t=F?F.date:todayStr(),c=conf(),m=F?{id:F.staff}:me();
+  let day=DB[dayKey(t,m.id)]||{date:t,staff:m.id,start:c.start,pause:holidayName(t)?c.pauseHoliday:c.pause,items:[],status:'plan'};if(F)day.byPatron=me().id;
   const keep=day.items.filter(i=>i.status==='done'||i.status==='doing'),kept=new Set(keep.map(i=>i.b)),todo=[...S.sel].filter(id=>!kept.has(id));
-  toast('Calcul du meilleur trajet…');let origin=keep.slice().reverse().map(i=>getB(i.b)).find(b=>b&&b.lat!=null)||await getPos(4000);
-  day=JSON.parse(JSON.stringify(day));day.items=[...keep,...orderIds(todo,origin).map(b=>({b,status:'todo'}))];day.updated=Date.now();S.selOpen=false;S.dirty=false;put(dayKey(t,m.id),day);window.scrollTo(0,0);toast('Planning créé')},
+  toast('Calcul du meilleur trajet…');let origin=keep.slice().reverse().map(i=>getB(i.b)).find(b=>b&&b.lat!=null)||(F?null:await getPos(4000));
+  day=JSON.parse(JSON.stringify(day));day.items=[...keep,...orderIds(todo,origin).map(b=>({b,status:'todo'}))];day.updated=Date.now();day.byPatron=day.byPatron||null;if(F)day.byPatron=me().id;S.selOpen=false;S.dirty=false;S.selFor=null;if(F)S.tab='team';put(dayKey(t,m.id),day);window.scrollTo(0,0);toast(F?`Planning de ${staffName(m.id)} prêt pour le ${shortDate(t).toLowerCase()}`:'Planning créé')},
  dayMut(fn){const k=dayKey(todayStr(),me().id);if(!DB[k])return;const d=JSON.parse(JSON.stringify(DB[k]));fn(d);d.updated=Date.now();put(k,d)},
  startDay(){this.dayMut(d=>{d.dayStart=Date.now();d.status='live'});toast('Journée pointée, bon courage')},
  endDay(){const d=myDay(),a=d.items.filter(i=>i.status!=='skip'),left=a.filter(i=>i.status!=='done').length;sheet('<h2>Terminer la journée ?</h2>',`<p>${a.length-left} sur ${a.length} copros terminées.${left?` Les ${left} restantes repasseront en priorité demain.`:''}</p><div class="btnrow"><button class="btn" onclick="App.close()">Pas encore</button><button class="btn success" onclick="App.confirmEnd()">${ic('flag')}Terminer</button></div>`)},
@@ -638,7 +709,7 @@ const App={
  unskip(i){this.close();this.dayMut(d=>{d.items[i].status='todo'})},
  removeItem(i){this.close();this.dayMut(d=>d.items.splice(i,1));toast('Retirée du programme')},
  async reopt(){const d=myDay();const done=d.items.filter(i=>i.status==='done'||i.status==='doing'),rest=d.items.filter(i=>i.status==='todo'),sk=d.items.filter(i=>i.status==='skip');toast('Calcul du meilleur trajet…');const origin=done.slice().reverse().map(i=>getB(i.b)).find(b=>b&&b.lat!=null)||await getPos(4000);const ord=orderIds(rest.map(i=>i.b),origin);this.dayMut(x=>{x.items=[...done,...ord.map(b=>rest.find(r=>r.b===b)),...sk]});toast('Trajet réorganisé')},
- staffDay(sid){const d=DB[dayKey(todayStr(),sid)],s=DB['s:'+sid];if(!d||!d.items.length)return toast(`${s.name} n'a pas encore de planning`);const sc=schedule(d);sheet(`<h2>${esc(s.name)}</h2><p>${longDate(d.date)}${d.dayStart?`, au travail depuis ${hhmm(d.dayStart)}`:''}</p>`,`<div class="group" style="padding:0 14px 0 4px"><div class="tline">${sc.rows.map(r=>planRow(r).replace(/onclick="App\.itemMenu\(\d+\)"/,'')).join('')}</div></div>`)},
+ staffDay(sid,ds){ds=ds||todayStr();const d=DB[dayKey(ds,sid)],s=DB['s:'+sid];if(!d||!d.items.length)return toast(`${s.name} n'a pas encore de planning`);const sc=schedule(d);sheet(`<h2>${esc(s.name)}</h2><p>${longDate(d.date)}${d.dayStart?`, au travail depuis ${hhmm(d.dayStart)}`:''}</p>`,`<div class="group" style="padding:0 14px 0 4px"><div class="tline">${sc.rows.map(r=>planRow(r).replace(/onclick="App\.itemMenu\(\d+\)"/,'')).join('')}</div></div>${isPatron()&&d.status!=='closed'?`<button class="btn block" style="margin-top:12px" onclick="App.close();App.planForGo('${sid}','${ds}')">${ic('edit')}Modifier ce planning</button>`:''}`)},
  /* copros */
  bSearch(v){S.bQ=v;const el=$('#bList');if(el)el.innerHTML=bListHTML();else if(S.bView==='map')initMap()},
  bSector(i){S.bSector=i<0?'all':S._secs[i];render()},
@@ -672,6 +743,32 @@ const App={
  notifOpt(k,v){put('cfg',{...conf(),[k]:v})},
  notifTest(){pushNotify('Cap-Cer Net','Les notifications fonctionnent. Tu seras prévenu à chaque copro terminée.',['bell']);toast('Test envoyé, regarde ton téléphone')},
  notifBrowser(){if(!('Notification' in window))return toast('Ajoute d\'abord l\'appli à l\'écran d\'accueil pour activer cette option',4500);Notification.requestPermission().then(p=>toast(p==='granted'?'Alertes de l\'appli activées':'Alertes refusées dans les réglages du téléphone',4000))},
+ /* planning préparé par le patron */
+ planFor(){const tm=todayStr(new Date(Date.now()+864e5));sheet('<h2>Préparer un planning</h2><p>Choisis le jour puis la personne</p>',`<label class="field"><span>Jour</span><input id="pf_d" class="inp tnum" type="date" value="${tm}" min="${todayStr()}" onchange="App.planFor2(this.value)"></label><div id="pf_l">${this.planForList(tm)}</div>`)},
+ planForList(ds){return `<div class="gt">Pour qui ?</div><div class="group">${staff().filter(s=>s.role!=='patron'||true).map(s=>{const ab=absentOn(s.id,ds),d=DB[dayKey(ds,s.id)];return `<button class="cell" onclick="App.planForGo('${s.id}',document.getElementById('pf_d').value)">${avatar(s,'s')}<span class="txt"><b>${esc(s.name)}</b><small>${ab?`${ABS[ab.type]} ce jour-là`:d&&d.items.length?plural(d.items.length,'copro')+' déjà prévue'+(d.items.length>1?'s':''):'Rien de prévu'}</small></span>${ab?'<span class="badge amber plain">Absent</span>':''}<span class="chev">${ic('right')}</span></button>`}).join('')}</div>`},
+ planFor2(ds){$('#pf_l').innerHTML=this.planForList(ds)},
+ planForGo(sid,ds){if(!ds)return toast('Choisis un jour');if(absentOn(sid,ds)&&!confirm(`${staffName(sid)} est absent ce jour-là. Préparer quand même ?`))return;this.close();const d=DB[dayKey(ds,sid)];S.selFor={staff:sid,date:ds};S.sel=new Set(d?d.items.filter(i=>i.status!=='skip').map(i=>i.b):[]);S.selOpen=true;S.selQ='';S.tab='today';window.scrollTo(0,0);render()},
+ /* note qualité */
+ rate(ds,sid,bid){const q=getQ(ds,sid,bid);S.rateVal=q?q.stars:0;const b=getB(bid)||{label:'?'};sheet(`<h2>Noter le passage</h2><p>${esc(b.label)}, ${esc(staffName(sid))}, ${shortDate(ds).toLowerCase()}</p>`,`<div class="starpick" id="sp">${this.starPick()}</div><label class="field"><span>Remarque pour l'employé (facultatif)</span><textarea id="q_c" class="inp" rows="2" placeholder="Hall impeccable, vitres à reprendre au 2e">${esc(q?q.comment:'')}</textarea></label><div class="btnrow">${q?`<button class="btn danger" onclick="App.rateDel('${ds}','${sid}','${bid}')">Retirer</button>`:''}<button class="btn primary" onclick="App.rateSave('${ds}','${sid}','${bid}')">Enregistrer la note</button></div>`)},
+ starPick(){return [1,2,3,4,5].map(i=>`<button onclick="S.rateVal=${i};document.getElementById('sp').innerHTML=App.starPick()" aria-label="${i} sur 5">${ic('star',i<=S.rateVal?'on':'')}</button>`).join('')},
+ rateSave(ds,sid,bid){if(!S.rateVal)return toast('Choisis une note de 1 à 5');put(qKey(ds,sid,bid),{date:ds,staff:sid,b:bid,stars:S.rateVal,comment:$('#q_c').value.trim(),by:me().id,ts:Date.now()});this.close();toast('Note enregistrée')},
+ rateDel(ds,sid,bid){put(qKey(ds,sid,bid),{_del:true});this.close();toast('Note retirée')},
+ /* stock */
+ stock(keep){sheet('<h2>Stock de produits</h2><p>Mis à jour par toute l\'équipe</p>',stockBody(),true,keep)},
+ stockAdj(id,d){const s=DB['st:'+id];if(!s)return;const q=Math.max(0,s.qty+d);if(q===s.qty)return;put('st:'+id,{...s,qty:q});if(s.qty>s.min&&q<=s.min)pushNotify(`Stock bas : ${s.name}`,`Il reste ${q} ${s.unit}. Signalé par ${me().name}.`,['package'],4);this.stock(true)},
+ stockEdit(id){const s=id?DB['st:'+id]:{name:'',unit:'pièces',qty:0,min:1};sheet(`<h2>${id?esc(s.name):'Nouveau produit'}</h2>`,`<label class="field"><span>Nom</span><input id="k_n" class="inp" value="${esc(s.name)}" placeholder="Produit vitres"></label><label class="field"><span>Unité</span><input id="k_u" class="inp" value="${esc(s.unit)}" placeholder="bidons, rouleaux, pièces"></label><div class="two"><label class="field"><span>Quantité</span><input id="k_q" class="inp tnum" type="number" min="0" value="${s.qty}"></label><label class="field"><span>Alerte sous</span><input id="k_m" class="inp tnum" type="number" min="0" value="${s.min}"></label></div><button class="btn primary block" style="margin-top:18px" onclick="App.stockSave('${id}')">Enregistrer</button>${id?`<button class="btn danger block" style="margin-top:10px" onclick="App.stockDel('${id}')">${ic('trash')}Supprimer ce produit</button>`:''}`)},
+ stockSave(id){const n=$('#k_n').value.trim();if(!n)return toast('Le nom est obligatoire');const old=id?DB['st:'+id]:{};id=id||'p'+uid();put('st:'+id,{...old,id,name:n,unit:$('#k_u').value.trim()||'pièces',qty:Math.max(0,parseInt($('#k_q').value,10)||0),min:Math.max(0,parseInt($('#k_m').value,10)||0)});this.stock()},
+ stockDel(id){if(!confirm('Supprimer ce produit du suivi ?'))return;put('st:'+id,{_del:true});this.stock()},
+ /* congés et absences */
+ leaves(keep){const P=isPatron(),m=me(),t=todayStr(),L=all('a:').filter(a=>P||a.staff===m.id),pend=L.filter(a=>a.status==='demande'),up=L.filter(a=>a.status!=='demande'&&a.to>=t).sort((a,b)=>a.from.localeCompare(b.from)),past=L.filter(a=>a.status!=='demande'&&a.to<t).sort((a,b)=>b.from.localeCompare(a.from)).slice(0,10);
+  sheet('<h2>Congés et absences</h2><p>'+(P?"Toute l'équipe":'Tes demandes')+'</p>',`<button class="btn primary block" onclick="App.leaveNew()">${ic('plus')}${P?'Ajouter une absence':'Demander un congé'}</button>${pend.length?`<div class="gt">En attente</div><div class="group">${pend.map(leaveCell).join('')}</div>`:''}<div class="gt">À venir</div><div class="group">${up.length?up.map(leaveCell).join(''):'<p class="mut" style="padding:16px;margin:0">Aucune absence prévue.</p>'}</div>${past.length?`<div class="gt">Passées</div><div class="group">${past.map(leaveCell).join('')}</div>`:''}`,true,keep)},
+ leaveNew(){const P=isPatron(),t=todayStr();S.leaveType='conges';sheet(`<h2>${P?'Ajouter une absence':'Demander un congé'}</h2>`,`${P?`<label class="field"><span>Personne</span><select id="l_s" class="inp">${staff().map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select></label>`:''}<div class="field"><span>Type</span><div class="seg" id="l_t">${Object.entries(ABS).map(([k,l])=>`<button class="${k==='conges'?'on':''}" onclick="S.leaveType='${k}';document.querySelectorAll('#l_t button').forEach(b=>b.classList.remove('on'));this.classList.add('on')">${l}</button>`).join('')}</div></div><div class="two"><label class="field"><span>Du</span><input id="l_f" class="inp tnum" type="date" value="${t}"></label><label class="field"><span>Au (inclus)</span><input id="l_e" class="inp tnum" type="date" value="${t}"></label></div><label class="field"><span>Commentaire (facultatif)</span><input id="l_n" class="inp" placeholder="Rendez-vous, vacances…"></label><button class="btn primary block" style="margin-top:18px" onclick="App.leaveSave()">${P?'Enregistrer':'Envoyer la demande'}</button>`)},
+ leaveSave(){const P=isPatron(),f=$('#l_f').value,e=$('#l_e').value;if(!f||!e)return toast('Choisis les dates');if(e<f)return toast('La date de fin est avant la date de début');const sid=P?$('#l_s').value:me().id,id='a'+uid();put('a:'+id,{id,staff:sid,type:S.leaveType||'conges',from:f,to:e,note:$('#l_n').value.trim(),status:P?'valide':'demande',ts:Date.now()});if(!P)pushNotify(`Demande d'absence de ${me().name}`,`${ABS[S.leaveType||'conges']} du ${shortDate(f)} au ${shortDate(e)}. À valider dans l'appli.`,['palm_tree'],4);toast(P?'Absence enregistrée':'Demande envoyée au patron');this.leaves()},
+ leaveSet(id,st){const a=DB['a:'+id];put('a:'+id,{...a,status:st,by:me().id});toast(st==='valide'?'Absence validée':'Demande refusée');if($('#modal').innerHTML)this.leaves(true)},
+ leaveDel(id){if(!confirm('Supprimer cette absence ?'))return;put('a:'+id,{_del:true});if($('#modal').innerHTML)this.leaves(true)},
+ /* rapport mensuel */
+ monthReport(){const mo=S.histDate.slice(0,7);sheet('<h2>Rapport mensuel</h2><p>Un PDF propre à imprimer ou à envoyer au syndic</p>',`<label class="field"><span>Mois</span><input id="r_m" class="inp tnum" type="month" value="${mo}"></label><label class="field"><span>Contenu</span><select id="r_b" class="inp"><option value="">Toutes les copros (synthèse${isPatron()?' et équipe':''})</option>${buildings().map(b=>`<option value="${b.id}">${esc(b.label)}</option>`).join('')}</select></label><p class="mut xs" style="margin-top:10px">Pour un syndic, choisis une seule copro : le rapport liste chaque passage, les tâches faites et les problèmes signalés, sans les heures de l'équipe.</p><button class="btn primary block" style="margin-top:16px" onclick="App.printReport()">${ic('print')}Créer le PDF</button>`)},
+ printReport(){const mo=$('#r_m').value,bid=$('#r_b').value;if(!mo)return toast('Choisis un mois');$('#print').innerHTML=reportHTML(mo,bid);this.close();setTimeout(()=>window.print(),250)},
  /* gestion patron */
  editMsg(){const c=conf();sheet("<h2>Message à l'équipe</h2><p>Affiché en haut de l'écran de chaque employé</p>",`<textarea id="cmsg" class="inp" rows="3" placeholder="Demain on commence par Formiguères">${esc(c.message)}</textarea><div class="btnrow">${c.message?'<button class="btn danger" onclick="App.saveMsg(1)">Retirer</button>':''}<button class="btn primary" onclick="App.saveMsg()">Publier</button></div>`)},
  saveMsg(clear){put('cfg',{...conf(),message:clear?'':$('#cmsg').value.trim()});this.close();toast(clear?'Message retiré':'Message publié')},
@@ -710,8 +807,9 @@ function parseSetupHash(){const m=location.hash.match(/setup=([^&]+)/);if(!m)ret
 function touchIcon(){try{const c=document.createElement('canvas');c.width=c.height=180;const x=c.getContext('2d');if(!x)return;x.fillStyle='#1F5F8B';x.fillRect(0,0,180,180);const k=180/48;x.fillStyle='#fff';x.beginPath();[[5,37],[18.5,17],[26,27.5],[31.5,20],[43,37]].forEach(([a,b],i)=>i?x.lineTo(a*k,b*k):x.moveTo(a*k,b*k));x.closePath();x.fill();x.strokeStyle='#2E7D5B';x.lineWidth=3.4*k;x.lineCap='round';x.lineJoin='round';x.beginPath();x.moveTo(14.5*k,30.5*k);x.lineTo(18.7*k,34.7*k);x.lineTo(28*k,24.7*k);x.stroke();const l=document.createElement('link');l.rel='apple-touch-icon';l.href=c.toDataURL('image/png');document.head.appendChild(l)}catch(e){}}
 async function boot(){parseSetupHash();touchIcon();S.sync=Sync.on()?'offline':'local';
  if(!Sync.on()&&!Object.keys(DB).some(k=>k.startsWith('b:')))putMany(seedRows(),true);
+ if(!Sync.on()&&Object.keys(DB).some(k=>k.startsWith('b:'))&&!Object.keys(DB).some(k=>k.startsWith('st:')))putMany(seedRows().filter(([k])=>k.startsWith('st:')),true);
  render();if(S.bootMsg)toast(S.bootMsg,3500);
- if(Sync.on()){await flush();const n=await pull(!lastSync);if(n>=0&&!Object.keys(DB).some(k=>k.startsWith('b:')))putMany(seedRows(),true);render()}
+ if(Sync.on()){await flush();const n=await pull(!lastSync);if(n>=0&&!Object.keys(DB).some(k=>k.startsWith('b:')))putMany(seedRows(),true);else if(n>=0&&!Object.keys(DB).some(k=>k.startsWith('st:')))putMany(seedRows().filter(([k])=>k.startsWith('st:')),true);render()}
  setInterval(async()=>{sendNotifs();if(Sync.on()&&!document.hidden){await flush();await pull(false)}},15000);watchEvents();
  setInterval(()=>{if(S.tab==='today'||S.tab==='team')softRender()},60000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Sync.on()){flush();pull(false)}});
