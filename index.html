@@ -8,6 +8,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Cap-Cer Net">
 <meta name="theme-color" content="#1B2B3A">
+<meta name="color-scheme" content="light dark">
+<script>(function(){try{var p=localStorage.getItem("ccn_theme");p=p?p.replace(/"/g,""):"auto";var d=p==="dark"||(p!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme:dark)").matches);document.documentElement.setAttribute("data-theme",d?"dark":"light")}catch(e){}})()</script>
 <title>Cap-Cer Net</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,10 +22,12 @@
  --pine:#2E7D5B;--pine-t:#E4F2EA;
  --amber:#B97A12;--amber-t:#FCF1DC;
  --red:#C8423B;--red-t:#F9E4E2;
+ --lake-s:#1F5F8B;--pine-s:#2E7D5B;--red-s:#C8423B;color-scheme:light;
  --r-lg:20px;--r:14px;--r-sm:10px;
  --font:"Archivo",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
 }
-@media (prefers-color-scheme:dark){:root{--bg:#0F1720;--paper:#17222E;--ink:#E6EDF3;--mut:#9AABBB;--faint:#6F8193;--line:#263544;--lake:#5FA3D6;--lake-d:#1F5F8B;--lake-t:#16324A;--pine:#5CC290;--pine-t:#173A2B;--amber:#F0B85A;--amber-t:#3A2D12;--red:#F07A72;--red-t:#3D1C1A}}
+:root[data-theme="dark"]{--bg:#0F1720;--paper:#17222E;--ink:#E6EDF3;--mut:#9AABBB;--faint:#6F8193;--line:#263544;--lake:#5FA3D6;--lake-d:#1F5F8B;--lake-t:#16324A;--pine:#5CC290;--pine-t:#173A2B;--amber:#F0B85A;--amber-t:#3A2D12;--red:#F07A72;--red-t:#3D1C1A;--lake-s:#2B6E9E;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#0F1720;--paper:#17222E;--ink:#E6EDF3;--mut:#9AABBB;--faint:#6F8193;--line:#263544;--lake:#5FA3D6;--lake-d:#1F5F8B;--lake-t:#16324A;--pine:#5CC290;--pine-t:#173A2B;--amber:#F0B85A;--amber-t:#3A2D12;--red:#F07A72;--red-t:#3D1C1A;--lake-s:#2B6E9E;color-scheme:dark}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 var(--font);-webkit-font-smoothing:antialiased}
 body.noscroll{overflow:hidden}
@@ -41,7 +45,7 @@ svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .wm{font-weight:800;font-size:18px;letter-spacing:-.015em;font-stretch:92%}.wm span{font-weight:500}
 .iconbtn{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--paper);display:grid;place-items:center;position:relative;cursor:pointer;color:var(--ink)}
 .iconbtn .dot{position:absolute;top:7px;right:7px;width:8px;height:8px;border-radius:50%;border:2px solid var(--paper)}
-.iconbtn .count{position:absolute;top:-5px;right:-5px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:var(--red);color:#fff;font-size:11.5px;font-weight:700;display:grid;place-items:center;border:2px solid var(--bg)}
+.iconbtn .count{position:absolute;top:-5px;right:-5px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:var(--red-s);color:#fff;font-size:11.5px;font-weight:700;display:grid;place-items:center;border:2px solid var(--bg)}
 .avbtn{border:0;background:none;padding:0;cursor:pointer}
 
 main{padding:6px 18px 0}
@@ -56,8 +60,8 @@ p{margin:6px 0}.mut{color:var(--mut)}.small{font-size:14px}.xs{font-size:13px}
 /* Boutons */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border-radius:var(--r);border:1px solid var(--line);background:var(--paper);font-weight:600;font-size:15.5px;text-decoration:none;cursor:pointer;color:var(--ink);white-space:nowrap}
 .btn:active{transform:scale(.985)}
-.btn.primary{background:var(--lake);border-color:var(--lake);color:#fff}
-.btn.success{background:var(--pine);border-color:var(--pine);color:#fff}
+.btn.primary{background:var(--lake-s);border-color:var(--lake-s);color:#fff}
+.btn.success{background:var(--pine-s);border-color:var(--pine-s);color:#fff}
 .btn.danger{color:var(--red)}
 .btn.block{display:flex;width:100%}
 .btn.sm{min-height:38px;padding:0 13px;font-size:14px;border-radius:var(--r-sm)}
@@ -115,7 +119,7 @@ button.cell,a.cell,.cell.tap{cursor:pointer}
 .strip{display:flex;gap:3px;margin:2px 0 8px}.strip i{flex:1;height:8px;border-radius:4px;background:var(--line)}
 .strip i.done{background:var(--pine)}.strip i.doing{background:var(--lake)}
 .stripmeta{display:flex;justify-content:space-between;font-size:14.5px;color:var(--mut)}.stripmeta b{color:var(--ink)}
-.now{background:var(--lake);color:#fff;border-radius:22px;padding:18px;margin:16px 0 8px;position:relative;overflow:hidden}
+.now{background:var(--lake-s);color:#fff;border-radius:22px;padding:18px;margin:16px 0 8px;position:relative;overflow:hidden}
 .now .ridge{position:absolute;right:-10px;bottom:-6px;width:210px;opacity:.13;pointer-events:none}
 .now .when{font-size:14.5px;opacity:.85;display:flex;align-items:center;gap:6px}
 .now h3{font-size:26px;line-height:1.15;font-weight:800;letter-spacing:-.02em;margin:6px 0 2px;font-stretch:94%}
@@ -125,7 +129,7 @@ button.cell,a.cell,.cell.tap{cursor:pointer}
 .now .nt{margin-top:12px;font-size:14.5px;opacity:.9;display:flex;gap:8px}
 .now .btnrow{margin-top:16px}
 .now .btn{border:0}.now .btn.ghost{background:rgba(255,255,255,.14);color:#fff}.now .btn.white{background:#fff;color:var(--lake-d)}
-.now.donepanel{background:var(--pine)}
+.now.donepanel{background:var(--pine-s)}
 .dayctl{display:flex;gap:10px;align-items:center;margin-top:14px}
 .dayctl .seg{flex:1}
 .timeinp{width:104px;min-height:44px;border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:8px 10px;font-size:15.5px;font-weight:600}
@@ -154,7 +158,7 @@ button.cell,a.cell,.cell.tap{cursor:pointer}
 .pick input{position:absolute;opacity:0;pointer-events:none}
 .pick .box{width:26px;height:26px;border-radius:50%;border:2px solid #B9C4CE;flex:none;display:grid;place-items:center;margin-top:1px;color:#fff}
 .pick .box svg.i{width:16px;height:16px;stroke-width:3;opacity:0}
-.pick.on .box{background:var(--lake);border-color:var(--lake)}.pick.on .box svg.i{opacity:1}
+.pick.on .box{background:var(--lake-s);border-color:var(--lake-s)}.pick.on .box svg.i{opacity:1}
 .pick .txt{flex:1;min-width:0}.pick b{display:block;font-weight:600}.pick small{display:block;color:var(--mut);font-size:14px}
 .selbar{position:sticky;bottom:calc(72px + env(safe-area-inset-bottom));z-index:15;background:var(--paper);border:1px solid var(--line);border-radius:var(--r-lg);padding:14px;margin-top:14px;box-shadow:0 10px 30px rgba(27,43,58,.14)}
 .cap{display:flex;justify-content:space-between;font-size:14.5px;color:var(--mut)}.cap b{color:var(--ink)}
@@ -183,7 +187,7 @@ button.cell,a.cell,.cell.tap{cursor:pointer}
 .photo .phbtn{position:absolute;right:12px;bottom:12px;background:rgba(255,255,255,.94);color:#1B2B3A;border:0}
 .acts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:4px 0 6px}
 .act{display:flex;flex-direction:column;align-items:center;gap:6px;border:1px solid var(--line);background:var(--paper);border-radius:var(--r);padding:12px 4px 10px;font-size:13px;font-weight:600;cursor:pointer;text-decoration:none;color:var(--ink)}
-.act svg.i{width:22px;height:22px;color:var(--lake)}.act.primary{background:var(--lake);border-color:var(--lake);color:#fff}.act.primary svg.i{color:#fff}
+.act svg.i{width:22px;height:22px;color:var(--lake)}.act.primary{background:var(--lake-s);border-color:var(--lake-s);color:#fff}.act.primary svg.i{color:#fff}
 .codebig{font-size:24px;font-weight:800;letter-spacing:.06em;color:var(--ink)}
 .pre{white-space:pre-wrap}
 .checks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
@@ -222,7 +226,7 @@ details>summary{list-style:none;cursor:pointer}details>summary::-webkit-details-
 .person{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:12px;color:#fff;text-align:left;cursor:pointer}
 .person b{display:block;font-weight:600}.person small{color:#9FB2C4;font-size:13px}
 .login .ridges{position:absolute;left:0;right:0;bottom:0;width:100%;height:auto;z-index:1}
-.login .alt{display:inline-flex;align-items:center;gap:8px;margin-top:24px;background:none;border:0;color:#B9C8D6;font-size:15px;font-weight:600;padding:10px 0;cursor:pointer}.login .alt svg.i{width:18px;height:18px}
+.login .alt{display:inline-flex;align-items:center;gap:8px;margin-top:10px;background:none;border:0;color:#B9C8D6;font-size:15px;font-weight:600;padding:10px 0;cursor:pointer}.login .alt svg.i{width:18px;height:18px}
 .stars{display:inline-flex;gap:2px;vertical-align:middle}.stars svg.i{width:16px;height:16px;color:#C9D1D9}.stars svg.i.on{fill:#E0A526;color:#E0A526}
 .starpick{display:flex;justify-content:center;gap:8px;margin:10px 0 4px}.starpick button{border:0;background:none;padding:4px;cursor:pointer}.starpick svg.i{width:40px;height:40px;color:#C9D1D9}.starpick svg.i.on{fill:#E0A526;color:#E0A526}
 .qty{display:flex;align-items:center;gap:6px}.qty b{min-width:44px;text-align:center;font-size:17px}
@@ -292,10 +296,10 @@ details>summary{list-style:none;cursor:pointer}details>summary::-webkit-details-
 .cr .tx p{margin:2px 0 0;color:var(--mut);font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cr .tx p.ty{color:var(--pine);font-weight:600}
 .cr.un .tx p{color:var(--ink);font-weight:600}.cr.un .tx b small{color:var(--red)}
-.cr .nb{flex:none;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--red);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center}
+.cr .nb{flex:none;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--red-s);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center}
 @media print{
  @page{size:A4;margin:14mm}
- body{background:#fff!important;color:#111}
+ html,body{background:#fff!important;color:#111}
  body>*:not(#print){display:none!important}
  #print{display:block;font-family:var(--font);font-size:10.5pt;color:#1B2B3A}
  #print .ph{display:flex;align-items:center;gap:12px;border-bottom:2px solid #1F5F8B;padding-bottom:10px;margin-bottom:14px}
@@ -362,6 +366,31 @@ details>summary{list-style:none;cursor:pointer}details>summary::-webkit-details-
 @keyframes spPop{to{transform:scale(1);opacity:1}}@keyframes spDraw{to{stroke-dashoffset:0}}@keyframes spUp{to{opacity:1;transform:none}}@keyframes spRise{to{transform:none}}@keyframes spLoad{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
 @media (prefers-reduced-motion:reduce){#splash *{animation-duration:.01s!important;animation-delay:0s!important}}
 .leaflet-popup-content{font-family:var(--font);font-size:14px}.leaflet-popup-content b{display:block;font-size:15px}
+/* Mode sombre : carte */
+[data-theme="dark"] .leaflet-container{background:#1B2630}
+[data-theme="dark"] .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.88) saturate(.7)}
+[data-theme="dark"] .leaflet-popup-content-wrapper,[data-theme="dark"] .leaflet-popup-tip{background:var(--paper);color:var(--ink)}
+[data-theme="dark"] .leaflet-popup-content a{color:var(--lake)}
+[data-theme="dark"] .leaflet-bar a{background:var(--paper);color:var(--ink);border-color:var(--line)}
+[data-theme="dark"] .leaflet-container .leaflet-control-attribution{background:rgba(15,23,32,.75);color:var(--mut)}
+[data-theme="dark"] .leaflet-container .leaflet-control-attribution a{color:var(--lake)}
+/* Écran de connexion : liens */
+.login .alts{display:flex;flex-direction:column;align-items:flex-start;margin-top:14px}
+.login .alt2{display:inline-flex;align-items:center;gap:8px;margin-top:10px;background:none;border:0;color:#B9C8D6;font-size:15px;font-weight:600;padding:10px 0;cursor:pointer}.login .alt2 svg.i{width:18px;height:18px}
+/* Guide de l'application */
+#guide:empty{display:none}
+#guide{position:fixed;left:0;right:0;top:0;height:100%;z-index:62;background:var(--bg);display:flex;justify-content:center}
+.gd{width:100%;max-width:640px;height:100%;min-height:0;display:flex;flex-direction:column;background:var(--bg);animation:up .2s ease-out}
+.gd-top{flex:none;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px 18px;background:var(--paper);border-bottom:1px solid var(--line)}
+.gd-top .ttl{flex:1;min-width:0}.gd-top .ttl b{display:block;font-size:17px;font-weight:700}.gd-top .ttl small{display:block;font-size:13px;color:var(--mut)}
+.gd-body{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:14px 16px calc(32px + env(safe-area-inset-bottom))}
+.gd-sec{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-lg);margin-bottom:10px;overflow:hidden}
+.gd-h .chev{transition:transform .15s}.gd-sec.open .gd-h .chev{transform:rotate(90deg)}.gd-h .badge{flex:none}
+.gd-b{padding:2px 16px 16px;border-top:1px solid var(--line);font-size:15.5px}
+.gd-b p{margin:12px 0 0}.gd-b ul{margin:10px 0 0;padding-left:20px}.gd-b li{margin:7px 0}.gd-b ol.steps{margin:12px 0 0}
+.gd-tip{display:flex;gap:10px;align-items:flex-start;margin-top:14px;padding:11px 13px;border-radius:12px;background:var(--lake-t);font-size:14.5px}.gd-tip svg.i{color:var(--lake);margin-top:1px}
+.gd-q{margin:14px 0 0}
+.gd-go{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.gd-go .btn svg.i{width:16px;height:16px}
 </style>
 </head>
 <body>
@@ -376,6 +405,7 @@ details>summary{list-style:none;cursor:pointer}details>summary::-webkit-details-
 <div id="app"></div>
 <div id="modal"></div>
 <div id="chat"></div>
+<div id="guide"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="print"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -383,6 +413,8 @@ details>summary{list-style:none;cursor:pointer}details>summary::-webkit-details-
 'use strict';
 /* ================= Icônes ================= */
 const IC={
+ moon:'<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>',
+ book:'<path d="M12 6.5C10.5 5 8 4.5 4 4.5v13c4 0 6.5.5 8 2 1.5-1.5 4-2 8-2v-13c-4 0-6.5.5-8 2z"/><path d="M12 6.5v13"/>',
  cal:'<rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M8 2.5v4M16 2.5v4M3 9.5h18M9 15l2 2 4-4"/>',
  bldg:'<path d="M3 21h18M5 21V5.5A1.5 1.5 0 0 1 6.5 4h7A1.5 1.5 0 0 1 15 5.5V21M15 9h3.5a1.5 1.5 0 0 1 1.5 1.5V21M8.5 8h3M8.5 12h3M8.5 16h3"/>',
  users:'<path d="M16 20v-1.5a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4V20"/><circle cx="9.5" cy="7.5" r="3.5"/><path d="M21 20v-1.5a4 4 0 0 0-3-3.85M16 4.15a3.5 3.5 0 0 1 0 6.7"/>',
@@ -571,6 +603,10 @@ function navUrl(b,k){const has=b.lat!=null&&b.lng!=null,ll=`${b.lat},${b.lng}`;c
  return has?`https://www.google.com/maps/dir/?api=1&destination=${ll}`:`https://www.google.com/maps/dir/?api=1&destination=${q}`}
 const myNav=()=>ls.get('ccn_nav','g');
 const NAVNAME={g:'Google Maps',w:'Waze',a:'Plans'};
+const THEMES={auto:'Automatique',light:'Clair',dark:'Sombre'};
+const themePref=()=>{const v=ls.get('ccn_theme','auto');return THEMES[v]?v:'auto'};
+const sysDark=()=>{try{return matchMedia('(prefers-color-scheme:dark)').matches}catch(e){return false}};
+function applyTheme(){const p=themePref();document.documentElement.setAttribute('data-theme',p==='dark'||(p==='auto'&&sysDark())?'dark':'light')}
 
 /* ================= Planning ================= */
 function orderIds(ids,origin){const bs=ids.map(getB).filter(Boolean),pool=bs.filter(b=>b.lat!=null),noC=bs.filter(b=>b.lat==null),out=[];let cur=origin||null;
@@ -616,7 +652,7 @@ const cell=(o)=>{const tag=o.href?'a':o.on?'button':'div';return `<${tag} class=
 function cols(html,cls=''){const parts=html.split(/(?=<div class="gt">)/);const head=parts[0].startsWith('<div class="gt">')?'':parts.shift();return head+`<div class="cols ${cls}">${parts.map(x=>`<div class="blk">${x}</div>`).join('')}</div>`}
 
 /* ================= Connexion ================= */
-function viewLogin(){const st=staff();return `<div class="login"><div class="in">${MARK}<h1>Cap-Cer <span>Net</span></h1><p class="tag">Entretien des copropriétés en Capcir et Cerdagne</p>${st.length?`<h2>Qui travaille sur ce téléphone ?</h2><div class="people">${st.map(s=>`<button class="person" onclick="App.login('${s.id}')">${avatar(s)}<span><b>${esc(s.name)}</b><small>${s.role==='patron'?'Patron':'Employé'}</small></span></button>`).join('')}</div>`:'<p class="tag">Chargement des données de l\'équipe…</p>'}${Sync.on()?'':`<button class="alt" onclick="App.syncSetup()">${ic('link')}J'ai reçu un lien d'installation</button>`}</div><div class="ridges" style="color:#24405A">${RIDGE}</div></div>`}
+function viewLogin(){const st=staff();return `<div class="login"><div class="in">${MARK}<h1>Cap-Cer <span>Net</span></h1><p class="tag">Entretien des copropriétés en Capcir et Cerdagne</p>${st.length?`<h2>Qui travaille sur ce téléphone ?</h2><div class="people">${st.map(s=>`<button class="person" onclick="App.login('${s.id}')">${avatar(s)}<span><b>${esc(s.name)}</b><small>${s.role==='patron'?'Patron':'Employé'}</small></span></button>`).join('')}</div>`:'<p class="tag">Chargement des données de l\'équipe…</p>'}<div class="alts">${Sync.on()?'':`<button class="alt" onclick="App.syncSetup()">${ic('link')}J'ai reçu un lien d'installation</button>`}<button class="alt2" onclick="Guide.open()">${ic('book')}Comment ça marche ?</button></div></div><div class="ridges" style="color:#24405A">${RIDGE}</div></div>`}
 
 /* ================= Ma journée ================= */
 function viewToday(){const c=conf(),t=todayStr(),hol=holidayName(t),m=me(),day=DB[dayKey(t,m.id)];
@@ -791,10 +827,13 @@ function viewSettings(){const c=conf(),m=me(),P=isPatron(),on=Sync.on();
   ${cell({ico:'print',t:'Rapport mensuel',s:'PDF à imprimer ou envoyer au syndic',on:'App.monthReport()',chev:1})}
   ${cell({ico:'box',tone:low?'red':(P&&nWait?'amber':'green'),t:'Stock de produits',s:[low?`${plural(low,'produit')} à racheter`:'',P&&nWait?`${plural(nWait,'demande')} en attente`:''].filter(Boolean).join(', ')||(P?'Tout est en stock':'Voir le stock, faire une demande'),on:'App.stock()',chev:1})}
   ${cell({ico:'sun',tone:'amber',t:'Congés et absences',s:pend?`${plural(pend,'demande')} en attente`:'Demander ou consulter',on:'App.leaves()',chev:1})}</div>
+ <div class="gt">Aide</div>
+ <div class="group">${cell({ico:'book',tone:'green',t:"Guide de l'application",s:(ls.get('ccn_guide_seen',0)?'':'<b style="display:inline;font-size:inherit;color:var(--amber)">Nouveau</b> · ')+'Tout expliquer, pas à pas',on:'Guide.open()',chev:1})}</div>
  <div class="gt">Mon profil</div>
  <div class="group"><div class="cell">${avatar(m)}<span class="txt"><b>${esc(m.name)}</b><small>${P?'Patron':'Employé'}</small></span></div>
   ${cell({ico:'logout',tone:'grey',t:"Changer d'utilisateur",on:'App.logout()',chev:1})}
-  ${cell({ico:'nav',t:'Application GPS',v:NAVNAME[myNav()],on:'App.pickNav()',chev:1})}</div>`;
+  ${cell({ico:'nav',t:'Application GPS',v:NAVNAME[myNav()],on:'App.pickNav()',chev:1})}
+  ${cell({ico:'moon',t:'Apparence',v:THEMES[themePref()],on:'App.pickTheme()',chev:1})}</div>`;
  if(P){h+=`<div class="gt">Gestion</div><div class="group">
   ${cell({ico:'mega',tone:'amber',t:"Message à l'équipe",s:c.message?esc(c.message):'Aucun message affiché',on:'App.editMsg()',chev:1})}
   ${cell({ico:'bell',tone:c.ntfy?'green':'amber',t:'Notifications sur mon téléphone',s:c.ntfy?'Activées':'Être prévenu quand une copro est faite',on:'App.notifSetup()',chev:1})}
@@ -951,6 +990,8 @@ const App={
  logout(){Chat.reset();ls.set('ccn_me',null);render()},
  pickNav(){sheet('<h2>Application GPS</h2><p>Utilisée par le bouton Itinéraire</p>',`<div class="group">${Object.entries(NAVNAME).map(([k,l])=>cell({ico:k===myNav()?'checkc':'nav',tone:k===myNav()?'green':'grey',t:l,on:`App.setNav('${k}')`})).join('')}</div>`)},
  setNav(k){ls.set('ccn_nav',k);this.close();render();toast('Application GPS : '+NAVNAME[k])},
+ pickTheme(){const cur=themePref(),I={auto:'phone',light:'sun',dark:'moon'},T={auto:'Suit le réglage de ton téléphone',light:'Fond clair',dark:'Fond sombre, plus reposant le soir'};sheet('<h2>Apparence</h2><p>Ce choix est gardé sur ce téléphone</p>',`<div class="group">${Object.entries(THEMES).map(([k,l])=>cell({ico:k===cur?'checkc':I[k],tone:k===cur?'green':'grey',t:l,s:T[k],on:`App.setTheme('${k}')`})).join('')}</div>`)},
+ setTheme(k){if(!THEMES[k])return;ls.set('ccn_theme',k);applyTheme();this.close();render();toast('Apparence : '+THEMES[k])},
  syncInfo(){if(!Sync.on())return this.syncSetup();const n=Object.keys(pending).length;sheet(`<h2>${S.sync==='ok'?'Synchronisé':'Hors ligne'}</h2><p>${S.sync==='ok'?"Tes changements sont visibles par toute l'équipe.":explainErr(S.syncMsg)}</p>`,`<div class="group">${cell({ico:'cloud',tone:S.sync==='ok'?'green':'red',t:n?`${plural(n,'changement')} en attente d'envoi`:'Rien en attente',s:n?'Ils partiront dès que le réseau revient':''})}</div><button class="btn primary block" style="margin-top:14px" onclick="App.close();App.syncNow()">${ic('refresh')}Synchroniser maintenant</button>`)},
  async syncNow(){if(!Sync.on()){toast('Mode local : connecte la base dans Réglages');return}await flush();const n=await pull(false);if(n>=0){S.dirty=false;render();toast('Données à jour')}else toast(explainErr(S.syncMsg),4000)},
  /* sélection */
@@ -1027,7 +1068,7 @@ const App={
  /* activité et notifications */
  activity(){const ev=events();ls.set('ccn_seen',ev.length?ev[0].ts:Date.now());const bb=$('#bellBtn');if(bb)bb.outerHTML=bellBtn();let last='';const rows=ev.map(e=>{const t=evText(e),d=todayStr(new Date(e.ts)),hd=d!==last?`${last?'</div>':''}<div class="gt">${d===todayStr()?"Aujourd'hui":shortDate(d)}</div><div class="group">`:'';last=d;return hd+cell({ico:t[1],tone:t[2],t:t[0],s:`${hhmm(e.ts)}${e.comment?', « '+esc(e.comment)+' »':''}${e.text?', « '+esc(e.text)+' »':''}`,on:e.b?`App.openB('${e.b}')`:e.type==='need'?'App.stock()':'',chev:!!e.b||e.type==='need'})}).join('');sheet("<h2>Activité de l'équipe</h2><p>Les 7 derniers jours</p>",ev.length?rows+'</div>':'<div class="group"><p class="mut" style="padding:20px;margin:0;text-align:center">Rien pour le moment. Chaque copro terminée apparaîtra ici.</p></div>',true)},
  notifSetup(){const c=conf();if(!c.ntfy){put('cfg',{...c,ntfy:'capcernet-'+Math.random().toString(36).slice(2,10)})}const t=conf();const tg=(k,l)=>`<label class="cell" style="cursor:pointer"><span class="txt"><b>${l}</b></span><input type="checkbox" style="width:22px;height:22px;accent-color:var(--lake)" ${t[k]!==false?'checked':''} onchange="App.notifOpt('${k}',this.checked)"></label>`;
-  sheet('<h2>Notifications sur ton téléphone</h2><p>Reçois une alerte dès qu\'un employé termine une copro, même appli fermée</p>',`<ol class="steps"><li>Installe l'application gratuite <b>ntfy</b> depuis l'App Store.</li><li>Ouvre-la, appuie sur <b>+</b> et colle ton canal privé ci-dessous.</li><li>Appuie sur <b>Envoyer un test</b> pour vérifier.</li></ol><div class="group" style="margin-top:14px">${cell({ico:'lock',t:'Ton canal privé',s:`<span class="tnum">${esc(t.ntfy)}</span>`,v:`<button class="btn sm" onclick="copyText('${t.ntfy}','Canal copié')">${ic('copy')}Copier</button>`})}</div><div class="gt">M'avertir quand</div><div class="group">${tg('nDone','Une copro est terminée')}${tg('nRep','Un problème est signalé')}${tg('nEnd','Un employé finit sa journée')}${tg('nReq','Un employé demande un produit')}${tg('nMsg','Un message dans le chat')}</div><div class="btnrow"><button class="btn" onclick="App.notifBrowser()">${ic('bell')}Aussi dans l'appli</button><button class="btn primary" onclick="App.notifTest()">Envoyer un test</button></div><p class="mut xs" style="margin-top:12px">Garde ce canal pour toi : toute personne qui le connaît peut lire les alertes.</p>`)},
+  sheet('<h2>Notifications sur ton téléphone</h2><p>Reçois une alerte dès qu\'un employé termine une copro, même appli fermée</p>',`<ol class="steps"><li>Installe l'application gratuite <b>ntfy</b> depuis l'App Store.</li><li>Ouvre-la, appuie sur <b>+</b> et colle ton canal privé ci-dessous.</li><li>Appuie sur <b>Envoyer un test</b> pour vérifier.</li></ol><div class="group" style="margin-top:14px">${cell({ico:'lock',t:'Ton canal privé',s:`<span class="tnum">${esc(t.ntfy)}</span>`,v:`<button class="btn sm" onclick="copyText('${t.ntfy}','Canal copié')">${ic('copy')}Copier</button>`})}</div><div class="gt">M'avertir quand</div><div class="group">${tg('nDone','Une copro est terminée')}${tg('nRep','Un problème est signalé')}${tg('nEnd','Un employé finit sa journée')}${tg('nReq','Un employé demande un produit')}${tg('nMsg','Un message dans le chat')}</div><div class="btnrow" style="flex-wrap:wrap"><button class="btn" onclick="App.notifBrowser()">${ic('bell')}Aussi dans l'appli</button><button class="btn primary" onclick="App.notifTest()">Envoyer un test</button></div><p class="mut xs" style="margin-top:12px">Garde ce canal pour toi : toute personne qui le connaît peut lire les alertes.</p>`)},
  notifOpt(k,v){put('cfg',{...conf(),[k]:v})},
  notifTest(){pushNotify('Cap-Cer Net','Les notifications fonctionnent. Tu seras prévenu à chaque copro terminée.',['bell']);toast('Test envoyé, regarde ton téléphone')},
  notifBrowser(){if(!('Notification' in window))return toast('Ajoute d\'abord l\'appli à l\'écran d\'accueil pour activer cette option',4500);Notification.requestPermission().then(p=>toast(p==='granted'?'Alertes de l\'appli activées':'Alertes refusées dans les réglages du téléphone',4000))},
@@ -1098,10 +1139,292 @@ const App={
  resetLocal(){if(!confirm('Effacer toutes les données de ce téléphone ? La base Supabase n\'est pas touchée.'))return;Object.keys(localStorage).filter(k=>k.startsWith('ccn_')).forEach(k=>localStorage.removeItem(k));location.reload()}
 };
 
+/* ================= Guide de l'application ================= */
+const GUIDE_WHO={all:['Tout le monde','blue'],emp:['Employés','green'],boss:['Patron','amber']};
+/* boutons « Ouvrir » : [libellé, action, réservé au patron] */
+const GUIDE_GO={
+ today:['Ma journée',()=>App.tab('today')],
+ copros:['Copros',()=>App.tab('copros')],
+ team:['Équipe',()=>App.tab('team'),1],
+ hist:['Historique',()=>App.tab('hist')],
+ set:['Plus',()=>App.tab('set')],
+ prep:['la préparation de ma journée',()=>{S.tab='today';App.openSel()}],
+ chat:['Messages',()=>Chat.open()],
+ stock:['Stock de produits',()=>App.stock()],
+ leaves:['Congés et absences',()=>App.leaves()],
+ report:['Rapport mensuel',()=>App.monthReport()],
+ plan:['Préparer un planning',()=>App.planFor(),1],
+ act:["Activité de l'équipe",()=>App.activity(),1],
+ notif:['Notifications',()=>App.notifSetup(),1],
+ msg:["Message à l'équipe",()=>App.editMsg(),1],
+ staff:["Équipe et mots de passe",()=>App.staffList(),1],
+ hours:['Horaires et pause',()=>App.editHours(),1],
+ gps:['Application GPS',()=>App.pickNav()],
+ theme:['Apparence',()=>App.pickTheme()],
+ sync:['Synchronisation',()=>App.syncSetup()]
+};
+const normG=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+function guideData(){const B=esc(bossName());return [
+{id:'start',ico:'play',tone:'green',who:'all',t:'Pour bien démarrer',s:"Comment l'appli est organisée",b:[
+ ['p',`Cap-Cer Net sert à préparer et suivre les passages dans les copropriétés : qui fait quoi, à quelle heure, dans quel ordre, et ce qui reste à faire. ${B} voit l'avancée de toute l'équipe en direct.`],
+ ['p',`<b>La barre du bas</b> te fait passer d'un écran à l'autre :`],
+ ['ul',[`<b>Ma journée</b> : ton programme du jour et les boutons pour avancer.`,`<b>Copros</b> : toutes les copropriétés, avec codes, notes et carte.`,`<b>Équipe</b> : le tableau de bord de ${B} (visible seulement par le patron).`,`<b>Historique</b> : tes journées, tes heures et les rapports.`,`<b>Plus</b> : messages, stock, congés, réglages, et ce guide.`]],
+ ['p',`<b>La barre du haut</b> : la bulle ouvre les messages, la cloche (patron) montre l'activité de l'équipe, le nuage indique si tout est synchronisé, et ton rond avec tes initiales ouvre Plus.`],
+ ['tip',`Si le réseau coupe pendant que l'appli est ouverte, tes actions sont gardées sur le téléphone et envoyées dès que la connexion revient.`]
+],go:['today','copros']},
+
+{id:'profile',ico:'user',tone:'',who:'all',t:'Se connecter et changer de profil',s:'Qui travaille sur ce téléphone',b:[
+ ['p',`Au démarrage, l'appli demande <b>Qui travaille sur ce téléphone ?</b> Touche ton prénom. Si ton profil a un mot de passe (4 à 6 chiffres), entre-le : il se valide tout seul quand tu tapes le dernier chiffre.`],
+ ['p',`Ton profil reste mémorisé sur ce téléphone. Pour en changer (téléphone partagé, par exemple) : <b>Plus</b>, puis <b>Changer d'utilisateur</b>.`],
+ ['ul',[`Les mots de passe se donnent ou se changent dans <b>Plus</b>, <b>Équipe</b> (par ${B}).`,`Dans l'Historique, un employé voit ses propres journées ; le patron voit toute l'équipe.`]]
+],go:['set']},
+
+{id:'day',ico:'cal',tone:'',who:'all',t:'Ma journée',s:"L'écran d'accueil de chaque matin",b:[
+ ['p',`C'est l'écran qui s'ouvre au démarrage. Il te dit quoi faire aujourd'hui :`],
+ ['ul',[
+  `<b>Pas encore de planning</b> : touche <b>Préparer ma journée</b> pour choisir tes copros (section suivante).`,
+  `<b>Bandeaux en haut</b> : le message de ${B} pour toute l'équipe, sa note du jour pour toi, ou l'annonce que ton planning de demain est prêt.`,
+  `<b>La barre de progression</b> montre les copros faites, en cours et à faire, avec l'heure de fin prévue. Si le programme dépasse la fin de journée, un badge rouge affiche les minutes en trop.`,
+  `<b>La grande carte bleue</b> : la copro en cours ou la prochaine, avec l'adresse, le <b>code porte</b> en gros, les notes de la copro et la consigne de ${B} s'il y en a une. Boutons : <b>Itinéraire</b> (ouvre ton GPS), puis <b>Commencer</b> et <b>Terminé</b>.`,
+  `<b>Pause et début</b> : choisis 30 minutes ou 1 heure de pause, et change l'heure de début si besoin. Tous les horaires se recalculent.`,
+  `<b>Programme du jour</b> : la liste heure par heure, avec la pause entre deux copros. Touche une ligne pour ouvrir son menu.`,
+  `<b>Mes prochains jours</b> : tes plannings des deux prochaines semaines, tes absences et les jours fériés.`,
+  `Quand tout est fini, une carte verte récapitule la journée et les heures travaillées.`]],
+ ['tip',`Tant que ton planning n'est pas fait, l'écran montre aussi l'avancement de tes collègues du jour.`]
+],go:['today']},
+
+{id:'prep',ico:'tasks',tone:'green',who:'all',t:'Préparer sa journée',s:'Choisir ses copros en une minute',b:[
+ ['ol',[
+  `Touche <b>Préparer ma journée</b> (ou <b>Modifier</b> si le planning existe déjà).`,
+  `Coche les copros que tu fais aujourd'hui. Aide-toi de la recherche (nom, rue, secteur), des secteurs en haut et du tri : <b>Priorité</b> (celles qui attendent depuis le plus longtemps par rapport à leur fréquence), <b>A à Z</b> ou <b>Par secteur</b>.`,
+  `Les pastilles t'informent : « Faite hier », « Il y a 9 jours », « Jamais faite », ou <b>Prévue par</b> un collègue, pour ne pas faire deux fois la même.`,
+  `<b>Masquer celles faites hier</b> allège la liste.`,
+  `En bas, le compteur compare la durée totale au temps disponible dans la journée. La barre devient rouge si c'est trop.`,
+  `Touche <b>Terminé, créer mon planning</b> : l'appli calcule les horaires, place la pause et choisit l'ordre qui limite les kilomètres.`]],
+ ['p',`Pour l'ordre, l'appli utilise ta position si tu l'autorises. Les copros sans position GPS sont placées à côté de celles du même secteur. Par défaut : 45 minutes par copro et 10 minutes de trajet (réglable par ${B}).`],
+ ['tip',`Tu peux changer d'avis à tout moment avec <b>Modifier</b> : les copros déjà faites ou en cours ne bougent pas.`]
+],go:['prep']},
+
+{id:'work',ico:'checkc',tone:'green',who:'all',t:'Faire une copro, étape par étape',s:'Commencer, cocher, terminer',b:[
+ ['ol',[
+  `Sur la carte bleue, touche <b>Itinéraire</b> pour partir, puis <b>Commencer</b> en arrivant. L'heure d'arrivée est enregistrée.`,
+  `Le code porte, les clés et les notes sont sur la carte et sur la fiche de la copro.`,
+  `Quand tu as fini, touche <b>Terminé</b> : coche les tâches faites (<b>Tout cocher</b> pour aller vite), ajoute un commentaire si besoin (« vitres du 2e non faites, ampoule grillée »), puis <b>Valider</b>.`,
+  `L'heure de fin est enregistrée, la copro passe en vert et l'appli t'indique la prochaine.`]],
+ ['p',`<b>Le menu d'une ligne</b> (touche une ligne du programme) permet de : commencer ou terminer, voir les tâches cochées, ouvrir l'itinéraire ou la fiche, monter ou descendre la copro dans la liste, la <b>reporter à un autre jour</b>, signaler un problème, la retirer du programme, ou la remettre « à faire » si tu t'es trompé.`],
+ ['p',`Le bouton <b>Trajet</b> recalcule le meilleur ordre pour ce qu'il reste à faire, à partir d'où tu en es.`],
+ ['tip',`Une copro reportée n'est pas perdue : elle repasse en priorité la prochaine fois. Pour annuler : <b>Remettre au programme</b>.`]
+],go:['today']},
+
+{id:'clock',ico:'clock',tone:'amber',who:'all',t:'Pointer, pause et fin de journée',s:'Comment les heures sont comptées',b:[
+ ['ul',[
+  `<b>Pointer</b> démarre le décompte de ta journée. Si tu oublies, il démarre tout seul quand tu touches <b>Commencer</b> sur la première copro.`,
+  `<b>Finir</b> (ou <b>Terminer ma journée</b>) demande confirmation. Les copros non faites ne sont pas perdues : elles repasseront en priorité le lendemain.`,
+  `Le temps travaillé va de l'heure de début à l'heure de fin, moins la pause. Il apparaît dans l'Historique.`,
+  `Terminé par erreur ? <b>Rouvrir la journée</b> sur la carte verte.`,
+  `Les jours fériés sont reconnus automatiquement : la pause prend alors la valeur « jours fériés » choisie par ${B} (1 heure par défaut).`]],
+ ['tip',`${B} peut recevoir une alerte quand tu termines ta journée (s'il a activé les notifications).`]
+],go:['today','hist']},
+
+{id:'copros',ico:'bldg',tone:'',who:'all',t:'Copros : liste, couleurs et carte',s:"Toutes les adresses d'un coup d'œil",b:[
+ ['p',`L'onglet <b>Copros</b> liste toutes les adresses, regroupées par secteur, avec la date du dernier passage.`],
+ ['ul',[
+  `<b>Rechercher</b> : par nom, rue, code ou mot présent dans les notes.`,
+  `<b>Secteurs</b> : touche un secteur en haut pour ne voir que celui-là.`,
+  `<b>La pastille de couleur</b> : vert = à jour (passage plus récent que la fréquence prévue), orange = bientôt (jusqu'au double de la fréquence), rouge = en retard, gris = jamais faite.`,
+  `<b>Liste / Carte</b> : la carte affiche les copros qui ont une position GPS, avec les mêmes couleurs. Touche un point puis <b>Ouvrir la fiche</b>. La carte demande une connexion internet.`,
+  `<b>Ajouter</b> : crée une nouvelle copropriété.`]],
+ ['tip',`Pour qu'une copro apparaisse sur la carte, ouvre sa fiche une fois sur place et touche <b>Enregistrer ma position</b>.`]
+],go:['copros']},
+
+{id:'fiche',ico:'note',tone:'amber',who:'all',t:"La fiche d'une copro",s:'Codes, accès, notes, historique',b:[
+ ['p',`Touche une copro pour ouvrir sa fiche :`],
+ ['ul',[
+  `<b>Photo</b> : ajoute ou change la photo (appareil photo ou photothèque).`,
+  `<b>Boutons rapides</b> : <b>Itinéraire</b> (dans ton appli GPS), <b>Appeler</b> (si un numéro figure dans le contact, sinon <b>Adresse</b> pour la copier), <b>Signaler</b>, <b>Modifier</b>.`,
+  `<b>Accès</b> : code porte, clés et accès, contact.`,
+  `<b>Infos pratiques</b> : notes, tâches à faire, durée sur place, fréquence de passage, position GPS, liens Waze et Plans.`,
+  `<b>Signalements en cours</b>, puis les <b>10 derniers passages</b> avec qui, quand, les tâches faites, les commentaires et les étoiles.`]],
+ ['p',`<b>Modifier</b> ouvre le formulaire : nom utilisé dans l'équipe, adresse, secteur, code, clés, contact, notes, tâches propres à cette copro (une par ligne ; vide = tâches par défaut), durée, fréquence (tous les N jours) et position.`],
+ ['tip',`Tout le monde peut ajouter ou corriger une fiche. Seul le patron peut supprimer une copro.`]
+],go:['copros']},
+
+{id:'problem',ico:'alert',tone:'red',who:'all',t:'Signaler un problème',s:'Vitre cassée, porte qui ne ferme plus…',b:[
+ ['ol',[
+  `Depuis le menu d'une copro, sa fiche ou l'écran « Terminé », touche <b>Signaler</b>.`,
+  `Écris ce qui se passe (« vitre cassée au 1er, porte du hall qui ne ferme plus ») et ajoute une photo si tu peux.`,
+  `<b>Envoyer au patron</b> : le signalement arrive chez ${B}, qui reçoit aussi une alerte sur son téléphone s'il a activé les notifications.`]],
+ ['p',`Le problème reste affiché sur la fiche de la copro et, pour ${B}, dans l'onglet Équipe, jusqu'à ce qu'il soit marqué <b>réglé</b>. Il apparaît aussi dans le rapport mensuel de la copro.`]
+],go:['copros']},
+
+{id:'chat',ico:'msg',tone:'green',who:'all',t:'Messages (chat en direct)',s:"Écrire à l'équipe ou à une personne",b:[
+ ['p',`La bulle en haut de l'écran (ou <b>Plus</b>, <b>Messages</b>) ouvre la messagerie de l'équipe, en direct.`],
+ ['ul',[
+  `<b>Toute l'équipe</b> : une conversation pour tout le monde. En dessous, une conversation à deux avec chaque collègue.`,
+  `<b>Écrit…</b> s'affiche quand quelqu'un tape un message. <b>En ligne</b> indique qui a l'appli ouverte.`,
+  `<b>Les coches</b> : une horloge = en attente d'envoi (pas de réseau), une coche = envoyé, deux coches = lu. En groupe : « Vu par tous » ou « Vu par » suivi des noms ; à deux : « Vu à 14h32 ».`,
+  `Une pastille rouge compte les messages non lus, et une ligne <b>Nouveaux messages</b> marque où tu t'étais arrêté.`,
+  `Touche une bulle pour <b>Copier</b> ou <b>Supprimer</b> un message (le tien ; le patron peut aussi supprimer dans la conversation d'équipe). Les liens sont cliquables.`]],
+ ['tip',`Les messages passent par la base commune de l'équipe : n'y écris pas de secrets (mots de passe, codes bancaires). Ceux de plus de 90 jours sont effacés automatiquement.`],
+ ['p',`Le chat demande que la base équipe soit connectée (voir « Synchronisation, lien d'installation et mise à jour »).`]
+],go:['chat']},
+
+{id:'stock',ico:'box',tone:'amber',who:'all',t:'Stock et demandes de produits',s:'Ce qu\'il reste, ce qu\'il faut racheter',b:[
+ ['p',`<b>Plus</b>, puis <b>Stock de produits</b>. Toute l'équipe voit les mêmes quantités.`],
+ ['ul',[
+  `<b>En stock</b> : la liste des produits avec leur quantité. Quand tu prends un produit, appuie sur <b>−</b> ; sur <b>+</b> quand tu en ranges.`,
+  `Un produit passe en rouge « À racheter » quand il atteint son minimum (avec une alerte pour ${B} s'il a activé les notifications).`,
+  `<b>Demander un produit</b> (employés) : décris ce qu'il te faut (« papier Sopalin, sacs poubelle, gants… »), choisis <b>Pas pressé</b> ou <b>Urgent</b>, ajoute une précision, puis envoie. ${B} reçoit la demande.`,
+  `Suivi d'une demande : <b>En attente</b>, puis <b>Commandé</b>, puis <b>Réglé</b>. Tu peux supprimer ta demande tant qu'elle est en attente.`,
+  `<b>Patron</b> : ajoute des produits (nom, unité, quantité, seuil d'alerte), touche un nom pour le modifier ou le supprimer, et passe chaque demande en <b>Commandé</b> puis <b>Réglé</b>. Les produits à racheter et les demandes apparaissent aussi dans l'onglet Équipe.`]]
+],go:['stock']},
+
+{id:'leaves',ico:'sun',tone:'amber',who:'all',t:'Congés et absences',s:'Demander, valider, consulter',b:[
+ ['ul',[
+  `<b>Employés</b> : <b>Plus</b>, <b>Congés et absences</b>, <b>Demander un congé</b>. Choisis le type (congés, maladie, absence), les dates (le dernier jour est inclus) et un commentaire. La demande part chez ${B} avec le statut <b>En attente</b>.`,
+  `${B} <b>valide</b> ou <b>refuse</b> : le statut change dans ta liste.`,
+  `<b>Patron</b> : peut aussi ajouter directement une absence pour quelqu'un. Elle est validée tout de suite.`,
+  `Une absence apparaît sur l'écran de la personne (« Tu es noté absent jusqu'au… »), dans l'onglet Équipe et dans la préparation de planning.`,
+  `Tu peux supprimer ta demande tant qu'elle est en attente.`]]
+],go:['leaves']},
+
+{id:'hist',ico:'hist',tone:'',who:'all',t:'Historique, heures et tableur',s:'Tes journées jour par jour',b:[
+ ['ul',[
+  `En haut : tes heures de la semaine, le nombre de copros du mois et de jours travaillés.`,
+  `Les flèches et le calendrier changent de jour. Chaque journée montre l'heure de début et de fin, le temps travaillé (pause déduite) et chaque copro faite avec ses horaires, ton commentaire et la remarque du patron.`,
+  `Les jours fériés sont signalés.`,
+  `<b>Patron</b> : voit tous les employés pour le jour choisi.`,
+  `<b>Tableur</b> télécharge le mois en fichier CSV (à ouvrir dans Excel, Numbers ou Sheets) : date, employé, début, fin, pause, heures, copros faites.`,
+  `<b>Rapport PDF</b> : voir la section suivante.`]]
+],go:['hist']},
+
+{id:'pdf',ico:'print',tone:'',who:'all',t:'Rapport mensuel en PDF',s:'Pour archiver ou envoyer au syndic',b:[
+ ['ol',[
+  `<b>Plus</b>, <b>Rapport mensuel</b> (ou <b>Rapport PDF</b> dans l'Historique).`,
+  `Choisis le mois, puis le contenu : toutes les copros (synthèse, avec l'équipe pour le patron) ou <b>une seule copro</b>.`,
+  `<b>Créer le PDF</b> ouvre l'impression. Sur iPhone, écarte deux doigts sur l'aperçu pour l'ouvrir en grand, puis touche Partager pour l'enregistrer ou l'envoyer.`]],
+ ['p',`Pour un syndic, choisis une seule copro : le rapport liste chaque passage (date, agent, horaires, tâches faites, contrôle) et les problèmes signalés, sans les heures de l'équipe.`],
+ ['tip',`Les PDF sortent toujours sur fond blanc, même quand l'appli est en mode sombre.`]
+],go:['report']},
+
+{id:'team',ico:'users',tone:'',who:'boss',t:'Équipe : le tableau de bord',s:"Suivre tout le monde en direct",b:[
+ ['ul',[
+  `En haut : copros faites sur copros prévues aujourd'hui, personnes au travail, signalements ouverts. <b>Actualiser</b> recharge tout.`,
+  `<b>Avancement</b> : une ligne par personne, en direct (« Chez Les Airelles depuis 9h12 », « A fini … à 11h05 », « Journée terminée à 15h40 », « Planning prêt, pas commencé »), avec les petits points d'avancement. Touche une personne pour voir sa journée heure par heure.`,
+  `Plus bas : <b>Plannings préparés</b>, <b>Demandes d'absence</b> (à valider ou refuser), <b>Demandes de produits</b>, <b>Stock à racheter</b>, <b>Signalements à traiter</b>, <b>Copros en retard</b>, <b>Heures cette semaine</b> et <b>Qualité ce mois-ci</b> (moyenne des étoiles).`]]
+],go:['team']},
+
+{id:'planfor',ico:'cal',tone:'green',who:'boss',t:"Préparer le planning d'un employé",s:'Choisir ses copros, ajouter des consignes',b:[
+ ['ol',[
+  `Onglet <b>Équipe</b> ou <b>Plus</b> : <b>Préparer un planning</b>.`,
+  `Choisis le jour (demain par défaut), puis la personne. Tu vois qui est absent et qui a déjà des copros prévues.`,
+  `Coche ses copros. Pour chacune tu peux ajouter une <b>consigne</b> (« vitres du hall en priorité ») qu'il verra sur sa carte. En haut, une <b>note</b> générale pour sa journée.`,
+  `<b>Terminé, créer son planning</b> : l'ordre et les horaires sont calculés comme pour sa propre journée.`]],
+ ['p',`L'employé voit « Ton planning de demain est prêt », avec ta note. Tu peux le modifier plus tard : touche la personne dans l'onglet Équipe, puis <b>Modifier ce planning</b>.`],
+ ['tip',`Les pastilles <b>Prévue par</b> évitent de donner la même copro à deux personnes le même jour.`]
+],go:['plan']},
+
+{id:'rate',ico:'star',tone:'amber',who:'boss',t:'Noter les passages',s:'Étoiles et remarques pour les employés',b:[
+ ['p',`Dans l'Historique (ou sur la fiche d'une copro), touche <b>Noter</b> à côté d'un passage : de 1 à 5 étoiles et une remarque facultative pour l'employé. Il voit sa note et ta remarque. Touche les étoiles pour les modifier, <b>Retirer</b> pour effacer.`],
+ ['p',`La moyenne de chaque employé apparaît dans l'onglet Équipe (<b>Qualité ce mois-ci</b>) et dans le rapport mensuel.`]
+],go:['hist']},
+
+{id:'activity',ico:'bell',tone:'amber',who:'boss',t:'Activité et notifications',s:'Être prévenu sans ouvrir l\'appli',b:[
+ ['ul',[
+  `<b>La cloche</b> en haut liste les 7 derniers jours : journée commencée ou terminée, copro terminée (avec le commentaire), problème signalé, demande d'absence, demande de produit. Un chiffre rouge compte les nouveautés. Touche une ligne pour ouvrir la copro ou le stock.`,
+  `Quand l'appli est ouverte, une bannière apparaît aussi à chaque événement.`]],
+ ['p',`<b>Alertes sur ton téléphone</b>, même appli fermée :`],
+ ['ol',[
+  `Installe l'application gratuite <b>ntfy</b> depuis l'App Store.`,
+  `Dans Cap-Cer Net : <b>Plus</b>, <b>Notifications sur mon téléphone</b>, puis copie ton canal privé.`,
+  `Dans ntfy, appuie sur <b>+</b> et colle le canal. Reviens et touche <b>Envoyer un test</b>.`]],
+ ['p',`Tu choisis ce qui te prévient : copro terminée, problème signalé, fin de journée d'un employé, demande de produit, message dans le chat. Les alertes de stock bas et de demande d'absence arrivent aussi.`],
+ ['tip',`Garde ton canal pour toi : toute personne qui le connaît peut lire les alertes.`]
+],go:['act','notif']},
+
+{id:'manage',ico:'sliders',tone:'',who:'boss',t:'Gestion : message, équipe, horaires',s:'Les réglages du patron',b:[
+ ['ul',[
+  `<b>Message à l'équipe</b> : un texte affiché en haut de l'écran de chaque employé (« Demain on commence par Formiguères »). <b>Publier</b> ou <b>Retirer</b>.`,
+  `<b>Équipe</b> : ajoute ou modifie une personne : prénom, rôle (Employé ou Patron), mot de passe facultatif de 4 à 6 chiffres, couleur, compte actif ou non. Il faut garder au moins un patron.`,
+  `<b>Horaires et pause</b> : début et fin de journée, pause normale et pause des jours fériés, durée par copro, trajet entre deux copros, et la liste des <b>tâches par défaut</b> (une par ligne).`,
+  `Les valeurs propres à une copro (durée, fréquence, tâches) passent avant ces réglages généraux.`]]
+],go:['msg','staff','hours']},
+
+{id:'me',ico:'moon',tone:'',who:'all',t:'Mon profil, GPS et apparence',s:'Réglages personnels de ce téléphone',b:[
+ ['ul',[
+  `<b>Changer d'utilisateur</b> : revient à l'écran de choix du profil.`,
+  `<b>Application GPS</b> : Google Maps, Waze ou Plans. Tous les boutons <b>Itinéraire</b> l'utilisent.`,
+  `<b>Apparence</b> : Automatique (suit ton téléphone), Clair ou Sombre. Le choix est gardé sur ce téléphone. Le mode sombre repose les yeux le soir ; la carte s'assombrit aussi.`]]
+],go:['gps','theme']},
+
+{id:'sync',ico:'cloud',tone:'green',who:'all',t:"Synchronisation, lien d'installation et mise à jour",s:'Partager les données et ajouter quelqu\'un',b:[
+ ['p',`Le nuage en haut de l'écran montre l'état : <b>vert</b> = tout est partagé avec l'équipe, <b>rouge</b> = hors ligne (tes changements attendent et partiront au retour du réseau), <b>gris</b> = mode local (données seulement sur ce téléphone). Touche-le pour voir les changements en attente ou synchroniser tout de suite.`],
+ ['p',`Quand la base équipe est connectée, tout le monde voit les mêmes données, mises à jour environ toutes les 15 secondes (presque instantanément dans le chat).`],
+ ['p',`<b>Ajouter une nouvelle personne</b> (patron) :`],
+ ['ol',[
+  `<b>Plus</b>, <b>Équipe</b> : crée son profil.`,
+  `<b>Plus</b>, <b>Lien d'installation pour l'équipe</b> : le lien est copié. Envoie-le en privé (SMS, WhatsApp).`,
+  `La personne ouvre le lien : l'appli se connecte toute seule et lui propose de choisir son profil.`]],
+ ['tip',`Sur iPhone, l'appli ajoutée à l'écran d'accueil ne partage pas ses données avec Safari. Si la personne l'a déjà installée : ouvrir l'appli, toucher <b>J'ai reçu un lien d'installation</b> sur l'écran de connexion, puis coller le lien.`],
+ ['tip',`Le lien contient la clé de l'équipe : ne le publie nulle part.`],
+ ['p',`<b>Ajouter l'appli à l'écran d'accueil</b> : dans Safari, touche Partager puis <b>Sur l'écran d'accueil</b>.`],
+ ['p',`<b>Mise à jour</b> : l'appli cherche toute seule une nouvelle version au démarrage. Tu peux la forcer avec <b>Plus</b>, <b>Rechercher une mise à jour</b> (la version en cours est affichée à côté).`]
+],go:['sync']},
+
+{id:'data',ico:'download',tone:'',who:'all',t:'Sauvegarde et données',s:'Garder une copie, restaurer',b:[
+ ['ul',[
+  `<b>Faire une sauvegarde</b> : télécharge un fichier avec toutes les données (copros, journées, stock, messages). Les photos n'y sont pas.`,
+  `<b>Restaurer une sauvegarde</b> : choisis un fichier de sauvegarde Cap-Cer Net ; une confirmation est demandée.`,
+  `<b>Réinitialiser ce téléphone</b> (patron) : efface les données gardées sur ce téléphone. La base équipe n'est pas touchée. À réserver aux pannes.`,
+  `<b>Déconnecter ce téléphone</b> (dans Synchronisation) : coupe le lien avec la base ; les données restent dans la base.`]],
+ ['tip',`Fais une sauvegarde de temps en temps, surtout avant une grosse modification.`]
+],go:['set']},
+
+{id:'faq',ico:'search',tone:'',who:'all',t:'Problèmes fréquents',s:'Une réponse rapide à chaque souci',b:[
+ ['qa',[
+  [`Je ne vois pas les changements des autres.`,`Regarde le nuage en haut : s'il est rouge, tu es hors ligne. Touche-le puis <b>Synchroniser maintenant</b>.`],
+  [`J'ai terminé une copro par erreur.`,`Touche sa ligne dans le programme, puis <b>Remettre « à faire »</b>.`],
+  [`J'ai reporté une copro par erreur.`,`Touche la ligne « Reportée », puis <b>Remettre au programme</b>.`],
+  [`J'ai oublié mon mot de passe.`,`${B} peut le changer ou l'enlever dans <b>Plus</b>, <b>Équipe</b>.`],
+  [`La carte ne s'affiche pas.`,`Elle a besoin d'internet. Vérifie aussi que les copros ont une position GPS (fiche, <b>Enregistrer ma position</b>).`],
+  [`L'appli ne trouve pas ma position.`,`Autorise la localisation pour Safari ou pour l'appli dans les réglages de l'iPhone, puis réessaie.`],
+  [`J'ai envoyé un message par erreur.`,`Touche la bulle puis <b>Supprimer</b> : il disparaît pour tout le monde.`],
+  [`L'appli n'est pas à la dernière version.`,`<b>Plus</b>, <b>Rechercher une mise à jour</b>.`],
+  [`Je ne reçois pas les alertes sur mon téléphone (patron).`,`Dans <b>Plus</b>, <b>Notifications</b>, touche <b>Envoyer un test</b>. Dans ntfy, vérifie que tu es abonné au même canal.`],
+  [`Je veux changer le prénom ou la couleur de quelqu'un.`,`${B} : <b>Plus</b>, <b>Équipe</b>, touche la personne.`]]]
+]}
+].map(s=>({...s,txt:normG([s.t,s.s,...s.b.map(b=>JSON.stringify(b[1]))].join(' ').replace(/<[^>]+>/g,' '))}))}
+
+const Guide={
+ blockHTML(b){const k=b[0],v=b[1];
+  if(k==='p')return `<p>${v}</p>`;
+  if(k==='ul')return `<ul>${v.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+  if(k==='ol')return `<ol class="steps">${v.map(x=>`<li>${x}</li>`).join('')}</ol>`;
+  if(k==='tip')return `<div class="gd-tip">${ic('note')}<span>${v}</span></div>`;
+  if(k==='qa')return v.map(x=>`<p class="gd-q"><b>${x[0]}</b><br>${x[1]}</p>`).join('');
+  return ''},
+ secHTML(sec,open,canGo){const w=GUIDE_WHO[sec.who];
+  const go=(sec.go||[]).filter(k=>GUIDE_GO[k]&&canGo&&(!GUIDE_GO[k][2]||isPatron()));
+  return `<div class="gd-sec ${open?'open':''}" id="gs_${sec.id}"><button class="cell gd-h" onclick="Guide.toggle('${sec.id}')" aria-expanded="${open?'true':'false'}"><span class="ico ${sec.tone||''}">${ic(sec.ico)}</span><span class="txt"><b>${sec.t}</b><small>${sec.s}</small></span>${sec.who==='all'?'':`<span class="badge ${w[1]} plain">${w[0]}</span>`}<span class="chev">${ic('right')}</span></button>${open?`<div class="gd-b">${sec.b.map(b=>this.blockHTML(b)).join('')}${go.length?`<div class="gd-go">${go.map(k=>`<button class="btn sm" onclick="Guide.go('${k}')">Ouvrir ${esc(GUIDE_GO[k][0])}${ic('right')}</button>`).join('')}</div>`:''}</div>`:''}</div>`},
+ list(){const g=S.guide,q=normG(g.q).trim().split(/\s+/).filter(Boolean),canGo=!!me();
+  const L=guideData().filter(s=>(g.who==='all'||(g.who==='boss'?s.who==='boss':s.who!=='boss'))&&q.every(w=>s.txt.includes(w)));
+  if(!L.length)return `<p class="mut" style="padding:28px 8px;text-align:center">Aucun résultat pour « ${esc(g.q.trim())} ». Essaie un mot plus court (pause, code, stock, congés…).</p>`;
+  return L.map(s=>this.secHTML(s,q.length>0||g.open.has(s.id),canGo)).join('')},
+ draw(){const g=S.guide;
+  $('#guide').innerHTML=`<div class="gd"><div class="gd-top"><div class="ttl"><b>Guide de l'application</b><small>Tout ce que fait Cap-Cer Net, pas à pas</small></div><button class="close" onclick="Guide.close()" aria-label="Fermer le guide">${ic('x')}</button></div><div class="gd-body" id="gbody"><div class="search">${ic('search')}<input class="inp" type="search" placeholder="Chercher : pause, code porte, stock…" value="${esc(g.q)}" oninput="Guide.search(this.value)" aria-label="Chercher dans le guide"></div><div class="seg" style="margin-top:10px" role="group" aria-label="Filtrer par rôle">${[['all','Tout'],['emp','Employés'],['boss','Patron']].map(x=>`<button class="${g.who===x[0]?'on':''}" onclick="Guide.who('${x[0]}')">${x[1]}</button>`).join('')}</div><p class="mut xs" style="margin:12px 4px 0">Touche un sujet pour lire l'explication, ou tape un mot dans la recherche.</p><div id="glist" style="margin-top:10px">${this.list()}</div></div></div>`},
+ open(id){if(S.guide)return;S.guide={q:'',who:'all',open:new Set(id?[id]:[])};ls.set('ccn_guide_seen',1);document.body.classList.add('noscroll');this.draw();
+  if(id)setTimeout(()=>{const e=$('#gs_'+id);if(e)e.scrollIntoView({block:'start'})},30)},
+ close(){if(!S.guide)return;S.guide=null;const el=$('#guide');el.innerHTML='';document.body.classList.remove('noscroll');if(me())render()},
+ search(v){const g=S.guide;if(!g)return;g.q=v;$('#glist').innerHTML=this.list()},
+ who(w){const g=S.guide;if(!g)return;g.who=w;this.draw()},
+ toggle(id){const g=S.guide;if(!g)return;g.open.has(id)?g.open.delete(id):g.open.add(id);const b=$('#gbody'),y=b.scrollTop;$('#glist').innerHTML=this.list();b.scrollTop=y},
+ go(k){const a=GUIDE_GO[k];if(!a||!me())return;this.close();setTimeout(a[1],60)}
+};
+
 /* ================= Démarrage ================= */
 function parseSetupHash(){const m=location.hash.match(/setup=([^&]+)/);if(!m)return;try{const c=JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1])))));if(c.url&&c.key&&c.team){const same=Sync.on()&&cfg.url===c.url&&cfg.key===c.key&&cfg.team===c.team;if(!same){cfg=c;ls.set('ccn_cfg',cfg);DB={};pending={};lastSync=null;ls.set('ccn_last',null);ls.set('ccn_pending',{});saveCache()}ls.set('ccn_me',null);S.bootMsg="Appli connectée, choisis ton profil"}}catch(e){}history.replaceState(null,'',location.pathname+location.search)}
 function touchIcon(){try{const c=document.createElement('canvas');c.width=c.height=180;const x=c.getContext('2d');if(!x)return;x.fillStyle='#1F5F8B';x.fillRect(0,0,180,180);const k=180/48;x.fillStyle='#fff';x.beginPath();[[5,37],[18.5,17],[26,27.5],[31.5,20],[43,37]].forEach(([a,b],i)=>i?x.lineTo(a*k,b*k):x.moveTo(a*k,b*k));x.closePath();x.fill();x.strokeStyle='#2E7D5B';x.lineWidth=3.4*k;x.lineCap='round';x.lineJoin='round';x.beginPath();x.moveTo(14.5*k,30.5*k);x.lineTo(18.7*k,34.7*k);x.lineTo(28*k,24.7*k);x.stroke();const l=document.createElement('link');l.rel='apple-touch-icon';l.href=c.toDataURL('image/png');document.head.appendChild(l)}catch(e){}}
-const APP_VERSION='3.7.2';
+const APP_VERSION='3.8.0';
 /* Version 3.5 : sur les anciennes données, le profil « Patron » devient « Simon » avec son mot de passe */
 function migrateBoss(){const s=DB['s:patron'];if(!s||s._del||s.role!=='patron'||s.name!=='Patron'||s.pin)return;putMany([['s:patron',{...s,name:'Simon',pin:'12345'}]],true)}
 const SPLASH_T0=Date.now();
@@ -1111,7 +1434,7 @@ async function checkUpdate(){if(!/^https?:$/.test(location.protocol))return fals
  const tried=ls.get('ccn_upd',{});if(tried.v===m[1]&&Date.now()-tried.t<120000)return false;ls.set('ccn_upd',{v:m[1],t:Date.now()});ls.set('ccn_updated',m[1]);
  if($('#splash'))setSplash('Installation de la version '+m[1]+'…');else toast('Nouvelle version, mise à jour…',3000);await flush();setTimeout(()=>location.replace(location.pathname+'?v='+encodeURIComponent(m[1])),700);return true}catch(e){return false}}
 async function hideSplash(upd){const s=$('#splash');if(!s)return;if(upd&&await upd)return;const wait=Math.max(0,1700-(Date.now()-SPLASH_T0));setTimeout(()=>{s.classList.add('out');setTimeout(()=>s.remove(),500)},wait)}
-async function boot(){setSplash('Recherche de mise à jour…');const upd=checkUpdate();parseSetupHash();addEventListener('hashchange',()=>{if(/setup=/.test(location.hash)){parseSetupHash();location.reload()}});touchIcon();S.sync=Sync.on()?'offline':'local';
+async function boot(){applyTheme();try{const mq=matchMedia('(prefers-color-scheme:dark)');if(mq.addEventListener)mq.addEventListener('change',applyTheme);else if(mq.addListener)mq.addListener(applyTheme)}catch(e){}addEventListener('keydown',e=>{if(e.key==='Escape'&&S.guide)Guide.close()});setSplash('Recherche de mise à jour…');const upd=checkUpdate();parseSetupHash();addEventListener('hashchange',()=>{if(/setup=/.test(location.hash)){parseSetupHash();location.reload()}});touchIcon();S.sync=Sync.on()?'offline':'local';
  if(!Sync.on()&&!Object.keys(DB).some(k=>k.startsWith('b:')))putMany(seedRows(),true);
  if(!Sync.on()&&Object.keys(DB).some(k=>k.startsWith('b:'))&&!Object.keys(DB).some(k=>k.startsWith('st:')))putMany(seedRows().filter(([k])=>k.startsWith('st:')),true);
  if(!Sync.on())migrateBoss();
