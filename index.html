@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Cap-Cer Net">
-<meta name="theme-color" content="#F5F7F9">
+<meta name="theme-color" content="#1B2B3A">
 <title>Cap-Cer Net</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -277,10 +277,30 @@ details>summary{list-style:none;cursor:pointer}details>summary::-webkit-details-
  .empty{padding:48px 40px}
 }
 @media (min-width:1300px){.cols.three{columns:3}}
+#splash{position:fixed;inset:0;z-index:200;background:#1B2B3A;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;transition:opacity .45s ease,visibility .45s}
+#splash.out{opacity:0;visibility:hidden}
+#splash .sp-mark{width:96px;height:96px;transform:scale(.6);opacity:0;animation:spPop .55s cubic-bezier(.2,1.4,.4,1) .1s forwards}
+#splash .sp-check{stroke-dasharray:30;stroke-dashoffset:30;animation:spDraw .45s ease-out .6s forwards}
+#splash .sp-name{margin-top:20px;font-weight:800;font-size:34px;letter-spacing:-.03em;font-stretch:92%;opacity:0;transform:translateY(8px);animation:spUp .5s ease-out .85s forwards}
+#splash .sp-name span{font-weight:500}
+#splash .sp-tag{margin-top:6px;color:#9FB2C4;font-size:15px;opacity:0;animation:spUp .5s ease-out 1.05s forwards}
+#splash .sp-ridges{position:absolute;left:0;right:0;bottom:0;color:#24405A;transform:translateY(40%);animation:spRise 1.1s cubic-bezier(.2,.8,.2,1) .2s forwards}
+#splash .sp-ridges svg{display:block;width:100%;height:auto}
+#splash .sp-bar{position:absolute;bottom:calc(36px + env(safe-area-inset-bottom));width:120px;height:3px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden;z-index:2}
+#splash .sp-bar i{display:block;height:100%;width:40%;background:#7FD3A8;border-radius:2px;animation:spLoad 1s ease-in-out infinite}
+@keyframes spPop{to{transform:scale(1);opacity:1}}@keyframes spDraw{to{stroke-dashoffset:0}}@keyframes spUp{to{opacity:1;transform:none}}@keyframes spRise{to{transform:none}}@keyframes spLoad{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
+@media (prefers-reduced-motion:reduce){#splash *{animation-duration:.01s!important;animation-delay:0s!important}}
 .leaflet-popup-content{font-family:var(--font);font-size:14px}.leaflet-popup-content b{display:block;font-size:15px}
 </style>
 </head>
 <body>
+<div id="splash" aria-hidden="true">
+ <svg class="sp-mark" viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="#1F5F8B"/><path d="M5 37 18.5 17 26 27.5 31.5 20 43 37Z" fill="#fff"/><path d="M18.5 17 22 22.2 18.6 21 15.4 22Z" fill="#CFE2F1"/><path class="sp-check" d="m14.5 30.5 4.2 4.2 9.3-10" fill="none" stroke="#2E7D5B" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+ <div class="sp-name">Cap-Cer <span>Net</span></div>
+ <div class="sp-tag">Entretien des copropriétés</div>
+ <div class="sp-ridges"><svg viewBox="0 0 400 120" preserveAspectRatio="xMidYMax slice"><path d="M0 120V78l40-22 30 14 48-44 36 30 26-16 54 46 34-26 40 20 46-38 46 40v38z" fill="currentColor" opacity=".45"/><path d="M0 120V96l52-26 40 18 60-40 44 34 38-18 50 30 46-24 70 34v16z" fill="currentColor"/></svg></div>
+ <div class="sp-bar"><i></i></div>
+</div>
 <div id="app"></div>
 <div id="modal"></div>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -697,7 +717,7 @@ function viewSettings(){const c=conf(),m=me(),P=isPatron(),on=Sync.on();
   ${cell({ico:'tasks',tone:'green',t:'Tâches par défaut',v:String(c.tasks.length),on:'App.editHours()',chev:1})}</div>`}
  h+=`<div class="gt">Synchronisation</div><div class="group">${cell({ico:'cloud',tone:on?(S.sync==='ok'?'green':'red'):'grey',t:on?(S.sync==='ok'?'Connectée à la base équipe':'Hors ligne, envoi en attente'):'Mode local',s:on?(S.sync==='ok'?"Toute l'équipe voit les mêmes données":explainErr(S.syncMsg)):'Les données restent sur ce téléphone',on:'App.syncSetup()',chev:1})}${on&&P?cell({ico:'link',t:"Lien d'installation pour l'équipe",s:'À envoyer en privé à tes employés',on:'App.copyInvite()',chev:1}):''}</div>
  <div class="gt">Données</div><div class="group">${cell({ico:'download',tone:'grey',t:'Faire une sauvegarde',on:'App.exportJSON()',chev:1})}${cell({ico:'upload',tone:'grey',t:'Restaurer une sauvegarde',on:'App.importJSON()',chev:1})}${P?cell({ico:'trash',tone:'red',t:'Réinitialiser ce téléphone',cls:'danger',on:'App.resetLocal()'}):''}</div>
- <p class="mut xs" style="text-align:center;margin:26px 0 8px">Cap-Cer Net, version 3.2</p>`;
+ <p class="mut xs" style="text-align:center;margin:26px 0 8px">Cap-Cer Net, version 3.3</p>`;
  const ps=h.indexOf('<div class="group">');return h.slice(0,ps)+cols('<div class="gt">Outils</div>'+h.slice(ps))}
 function explainErr(m){m=String(m||'');if(/42P01|PGRST205|does not exist|Could not find the table/i.test(m))return "La table n'existe pas encore : lance le script SQL dans Supabase";if(/401|403|42501|row-level|Invalid API key|JWT/i.test(m))return 'Clé ou code équipe refusé : vérifie que le code est le même que dans le script SQL';if(/Failed to fetch|NetworkError|Load failed|TypeError/i.test(m))return 'Pas de réseau ou adresse du projet incorrecte';return m.slice(0,160)||'Erreur inconnue'}
 
@@ -850,10 +870,12 @@ const App={
 /* ================= Démarrage ================= */
 function parseSetupHash(){const m=location.hash.match(/setup=([^&]+)/);if(!m)return;try{const c=JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1])))));if(c.url&&c.key&&c.team){cfg=c;ls.set('ccn_cfg',cfg);DB={};pending={};lastSync=null;ls.set('ccn_last',null);ls.set('ccn_pending',{});saveCache();S.bootMsg="Appli connectée à l'équipe"}}catch(e){}history.replaceState(null,'',location.pathname+location.search)}
 function touchIcon(){try{const c=document.createElement('canvas');c.width=c.height=180;const x=c.getContext('2d');if(!x)return;x.fillStyle='#1F5F8B';x.fillRect(0,0,180,180);const k=180/48;x.fillStyle='#fff';x.beginPath();[[5,37],[18.5,17],[26,27.5],[31.5,20],[43,37]].forEach(([a,b],i)=>i?x.lineTo(a*k,b*k):x.moveTo(a*k,b*k));x.closePath();x.fill();x.strokeStyle='#2E7D5B';x.lineWidth=3.4*k;x.lineCap='round';x.lineJoin='round';x.beginPath();x.moveTo(14.5*k,30.5*k);x.lineTo(18.7*k,34.7*k);x.lineTo(28*k,24.7*k);x.stroke();const l=document.createElement('link');l.rel='apple-touch-icon';l.href=c.toDataURL('image/png');document.head.appendChild(l)}catch(e){}}
+const SPLASH_T0=Date.now();
+function hideSplash(){const s=$('#splash');if(!s)return;const wait=Math.max(0,1700-(Date.now()-SPLASH_T0));setTimeout(()=>{s.classList.add('out');setTimeout(()=>s.remove(),500)},wait)}
 async function boot(){parseSetupHash();touchIcon();S.sync=Sync.on()?'offline':'local';
  if(!Sync.on()&&!Object.keys(DB).some(k=>k.startsWith('b:')))putMany(seedRows(),true);
  if(!Sync.on()&&Object.keys(DB).some(k=>k.startsWith('b:'))&&!Object.keys(DB).some(k=>k.startsWith('st:')))putMany(seedRows().filter(([k])=>k.startsWith('st:')),true);
- render();if(S.bootMsg)toast(S.bootMsg,3500);
+ render();hideSplash();if(S.bootMsg)toast(S.bootMsg,3500);
  if(Sync.on()){await flush();const n=await pull(!lastSync);if(n>=0&&!Object.keys(DB).some(k=>k.startsWith('b:')))putMany(seedRows(),true);else if(n>=0&&!Object.keys(DB).some(k=>k.startsWith('st:')))putMany(seedRows().filter(([k])=>k.startsWith('st:')),true);render()}
  setInterval(async()=>{sendNotifs();if(Sync.on()&&!document.hidden){await flush();await pull(false)}},15000);watchEvents();
  setInterval(()=>{if(S.tab==='today'||S.tab==='team')softRender()},60000);
