@@ -241,6 +241,42 @@ details>summary{list-style:none;cursor:pointer}details>summary::-webkit-details-
  #print .foot{margin-top:22px;color:#8A98A6;font-size:8.5pt;border-top:1px solid #E2E7EC;padding-top:6px}
  #print .stars svg.i{width:11px;height:11px}
 }
+.sbrand{display:none}
+.plangrid,.cols{display:block}
+/* ===== Ordinateur ===== */
+@media (min-width:900px){
+ #app{max-width:none;padding:0 0 0 252px}
+ .tabs{top:0;bottom:0;right:auto;width:252px;border-top:0;border-right:1px solid var(--line);padding:0}
+ .tabs .in{flex-direction:column;max-width:none;margin:0;padding:22px 14px;gap:3px;height:100%}
+ .sbrand{display:flex;align-items:center;gap:10px;padding:2px 10px 26px}.sbrand .mark{width:36px;height:36px}.sbrand .wm{font-size:20px}
+ .tabs button{flex:none;flex-direction:row;justify-content:flex-start;gap:13px;padding:11px 14px;font-size:15.5px;border-radius:12px;color:var(--mut)}
+ .tabs button svg.i{width:21px;height:21px}
+ .tabs button:hover{background:var(--bg);color:var(--ink)}
+ .tabs button.on{background:var(--lake-t);color:var(--lake)}.tabs button.on::before{display:none}
+ .top{max-width:1120px;margin:0 auto;padding:18px 40px 10px;background:var(--bg)}
+ .top .wordmark{visibility:hidden}
+ main{max-width:1120px;margin:0 auto;padding:4px 40px 48px}
+ .title h1{font-size:34px}
+ .plangrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:32px;align-items:start}
+ .plangrid>.pcol:first-child{position:sticky;top:84px}
+ .plangrid .gt:first-child{margin-top:16px}
+ .cols{columns:2;column-gap:28px}.cols .blk{break-inside:avoid;display:inline-block;width:100%}
+ .narrow{max-width:760px}
+ .stats{max-width:none}
+ .cell:is(button,a):hover,.pick:hover,.trow:hover .tb{background:var(--bg)}
+ .btn:hover{filter:brightness(.97)}
+ .chips{margin:12px 0 0;padding:0;flex-wrap:wrap;overflow:visible}
+ .ov{align-items:center;padding:24px}
+ .sheet{border-radius:22px;max-width:640px;max-height:88vh;padding:20px 24px 26px}
+ .sheet.full{max-height:92vh}
+ .grab{display:none}
+ .photo{margin:-20px -24px 14px;border-radius:22px 22px 0 0}
+ .selbar{bottom:20px;max-width:760px}
+ #toast{left:calc(50% + 126px);bottom:30px}
+ .map{height:70vh}
+ .empty{padding:48px 40px}
+}
+@media (min-width:1300px){.cols.three{columns:3}}
 .leaflet-popup-content{font-family:var(--font);font-size:14px}.leaflet-popup-content b{display:block;font-size:15px}
 </style>
 </head>
@@ -472,9 +508,11 @@ function render(){const app=$('#app'),m=me();if(!m){app.innerHTML=viewLogin();re
  app.innerHTML=`<header class="top" id="top"><div class="wordmark">${MARK}<span class="wm">Cap-Cer <span>Net</span></span></div>${isPatron()?bellBtn():''}${syncBtn()}<button class="avbtn" onclick="App.tab('set')" aria-label="Mon profil">${avatar(m,'s')}</button></header><main>${(V[S.tab]||viewToday)()}</main>${tabbar()}`;
  hydratePhotos();if(S.tab==='copros'&&S.bView==='map')setTimeout(initMap,30)}
 function softRender(){const a=document.activeElement;if((a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))||$('#modal').innerHTML||(S.tab==='copros'&&S.bView==='map')||S.selOpen){S.dirty=true;return}render()}
-function tabbar(){const t=[['today','cal','Ma journée'],['copros','bldg','Copros']];if(isPatron())t.push(['team','users','Équipe']);t.push(['hist','hist','Historique'],['set','grid','Plus']);return `<nav class="tabs" aria-label="Navigation"><div class="in">${t.map(([k,i,l])=>`<button class="${S.tab===k?'on':''}" onclick="App.tab('${k}')" ${S.tab===k?'aria-current="page"':''}>${ic(i)}${l}</button>`).join('')}</div></nav>`}
+function tabbar(){const t=[['today','cal','Ma journée'],['copros','bldg','Copros']];if(isPatron())t.push(['team','users','Équipe']);t.push(['hist','hist','Historique'],['set','grid','Plus']);return `<nav class="tabs" aria-label="Navigation"><div class="in"><div class="sbrand">${MARK}<span class="wm">Cap-Cer <span>Net</span></span></div>${t.map(([k,i,l])=>`<button class="${S.tab===k?'on':''}" onclick="App.tab('${k}')" ${S.tab===k?'aria-current="page"':''}>${ic(i)}${l}</button>`).join('')}</div></nav>`}
 function sheet(head,body,full,keep){const ex=$('#modal .sheet');if(keep&&ex){const st=ex.scrollTop;ex.innerHTML=`<div class="grab"></div>${head?`<div class="shead"><div class="txt">${head}</div><button class="close" onclick="App.close()" aria-label="Fermer">${ic('x')}</button></div>`:''}${body}`;ex.scrollTop=st;hydratePhotos();return}$('#modal').innerHTML=`<div class="ov" onclick="if(event.target===this)App.close()"><div class="sheet ${full?'full':''}" role="dialog" aria-modal="true"><div class="grab"></div>${head?`<div class="shead"><div class="txt">${head}</div><button class="close" onclick="App.close()" aria-label="Fermer">${ic('x')}</button></div>`:''}${body}</div></div>`;document.body.classList.add('noscroll');hydratePhotos()}
 const cell=(o)=>{const tag=o.href?'a':o.on?'button':'div';return `<${tag} class="cell ${o.cls||''}" ${o.href?`href="${o.href}" target="_blank" rel="noopener"`:''} ${o.on?`onclick="${o.on}"`:''}>${o.ico?`<span class="ico ${o.tone||''}">${ic(o.ico)}</span>`:''}<span class="txt"><b>${o.t}</b>${o.s?`<small>${o.s}</small>`:''}</span>${o.v!=null?`<span class="val">${o.v}</span>`:''}${o.chev?`<span class="chev">${ic('right')}</span>`:''}</${tag}>`};
+
+function cols(html,cls=''){const parts=html.split(/(?=<div class="gt">)/);const head=parts[0].startsWith('<div class="gt">')?'':parts.shift();return head+`<div class="cols ${cls}">${parts.map(x=>`<div class="blk">${x}</div>`).join('')}</div>`}
 
 /* ================= Connexion ================= */
 function viewLogin(){const st=staff();return `<div class="login"><div class="in">${MARK}<h1>Cap-Cer <span>Net</span></h1><p class="tag">Entretien des copropriétés en Capcir et Cerdagne</p>${st.length?`<h2>Qui travaille sur ce téléphone ?</h2><div class="people">${st.map(s=>`<button class="person" onclick="App.login('${s.id}')">${avatar(s)}<span><b>${esc(s.name)}</b><small>${s.role==='patron'?'Patron':'Employé'}</small></span></button>`).join('')}</div>`:'<p class="tag">Chargement des données de l\'équipe…</p>'}</div><div class="ridges" style="color:#24405A">${RIDGE}</div></div>`}
@@ -497,8 +535,7 @@ function viewPlan(d){const c=conf(),sc=schedule(d),act=d.items.filter(i=>i.statu
  else h+=`<div class="now donepanel"><div class="ridge" style="color:#fff">${RIDGE}</div><div class="when">${ic('checkc')}Tout est fait</div><h3>Bravo, la liste est bouclée</h3><div class="ad">Tu peux terminer ta journée ou ajouter des copros.</div><div class="btnrow"><button class="btn white" onclick="App.endDay()">${ic('flag')}Terminer ma journée</button></div></div>`;
  if(!closed){h+=`<div class="dayctl"><div class="seg" role="group" aria-label="Pause de midi">${[30,60].map(v=>`<button class="${(d.pause==null?c.pause:d.pause)===v?'on':''}" onclick="App.setPause(${v})">${ic('coffee')}${v===30?'30 min':'1 heure'}</button>`).join('')}</div><input type="time" class="timeinp tnum" aria-label="Heure de début" value="${esc(d.start||c.start)}" onchange="App.setStart(this.value)"></div>
   <div class="tools"><button class="btn sm" onclick="App.openSel()">${ic('tasks')}Modifier</button><button class="btn sm" onclick="App.reopt()">${ic('route')}Trajet</button>${d.dayStart?`<button class="btn sm" onclick="App.endDay()">${ic('flag')}Finir</button>`:`<button class="btn sm" onclick="App.startDay()">${ic('play')}Pointer</button>`}</div>`}
- h+=`<div class="gt">Programme du jour</div><div class="group" style="padding:0 14px 0 4px"><div class="tline">${sc.rows.map(planRow).join('')}</div></div>`;
- return h}
+ return `<div class="plangrid"><div class="pcol">${h}</div><div class="pcol"><div class="gt">Programme du jour</div><div class="group" style="padding:0 14px 0 4px"><div class="tline">${sc.rows.map(planRow).join('')}</div></div></div></div>`}
 function planRow(r){if(r.pause)return `<div class="trow pause"><div class="tt tnum">${fromMin(r.t0)}</div><div class="rail"><i></i></div><div class="tb">${ic('coffee')}Pause déjeuner, ${r.t1-r.t0} min</div></div>`;
  const it=r.it,i=r.i,b=getB(it.b)||{id:it.b,label:'Copro supprimée',sector:''};
  if(r.skip)return `<button class="trow skip" onclick="App.itemMenu(${i})"><div class="tt">–</div><div class="rail"><i></i></div><div class="tb"><span class="txt"><b>${esc(b.label)}</b><small>Reportée</small></span><span class="chev">${ic('more')}</span></div></button>`;
@@ -506,12 +543,12 @@ function planRow(r){if(r.pause)return `<div class="trow pause"><div class="tt tn
  return `<button class="trow ${it.status}" onclick="App.itemMenu(${i})"><div class="tt tnum">${fromMin(r.t0)}<small>${fromMin(r.t1)}</small></div><div class="rail"><i></i></div><div class="tb"><span class="txt"><b class="ell">${esc(b.label)}</b><small class="ell">${sub}</small></span>${b.code&&it.status!=='done'?`<span class="badge amber plain tnum">${ic('key')}${esc(b.code)}</span>`:''}<span class="chev" style="color:var(--faint)">${ic('more')}</span></div></button>`}
 
 /* ---- Sélection ---- */
-function viewSelect(){S._secs=sectorsList();const F=S.selFor;return `<div class="backbar"><button class="link" onclick="App.cancelSel()">${ic('left')}Retour</button></div><div class="title"><h1>${F?'Planning de '+esc(staffName(F.staff)):'Copros du jour'}</h1><p>${F?`${longDate(F.date)}. Coche ses copros, puis appuie sur Terminé.`:"Coche ce que tu fais aujourd'hui, puis appuie sur Terminé."}</p></div>
+function viewSelect(){S._secs=sectorsList();const F=S.selFor;return `<div class="narrow"><div class="backbar"><button class="link" onclick="App.cancelSel()">${ic('left')}Retour</button></div><div class="title"><h1>${F?'Planning de '+esc(staffName(F.staff)):'Copros du jour'}</h1><p>${F?`${longDate(F.date)}. Coche ses copros, puis appuie sur Terminé.`:"Coche ce que tu fais aujourd'hui, puis appuie sur Terminé."}</p></div>
  <div class="search">${ic('search')}<input class="inp" type="search" placeholder="Nom, rue, secteur" value="${esc(S.selQ)}" oninput="App.selSearch(this.value)" aria-label="Rechercher"></div>
  <div class="chips"><button class="chip ${S.selSector==='all'?'on':''}" onclick="App.selSector(-1)">Tous les secteurs</button>${S._secs.map((s,i)=>`<button class="chip ${S.selSector===s?'on':''}" onclick="App.selSector(${i})">${esc(s)}</button>`).join('')}</div>
  <div class="seg" style="margin-top:12px" role="group" aria-label="Tri">${[['prio','Priorité'],['name','A à Z'],['sector','Par secteur']].map(([v,l])=>`<button class="${S.selSort===v?'on':''}" onclick="App.selSort('${v}')">${l}</button>`).join('')}</div>
  <label class="toggle" style="margin:12px 2px 4px"><input type="checkbox" ${S.selHide?'checked':''} onchange="App.selHide(this.checked)">Masquer celles faites hier</label>
- <div class="group" id="selList" style="margin-top:8px">${selListHTML()}</div><div class="selbar" id="selFoot">${selFootHTML()}</div>`}
+ <div class="group" id="selList" style="margin-top:8px">${selListHTML()}</div><div class="selbar" id="selFoot">${selFootHTML()}</div></div>`}
 function selListHTML(){const F=S.selFor,ld=lastDoneMap(),tk=takenToday(F?F.staff:me().id,F?F.date:null),q=S.selQ.toLowerCase().trim(),yd=todayStr(new Date(Date.now()-864e5));
  let L=buildings().filter(b=>(S.selSector==='all'||b.sector===S.selSector)&&(!q||hay(b).includes(q)));
  if(S.selHide)L=L.filter(b=>!(ld[b.id]&&ld[b.id].date>=yd));
@@ -535,7 +572,7 @@ function viewCopros(){S._secs=sectorsList();const n=buildings().length;return `<
 function bFiltered(){const q=S.bQ.toLowerCase().trim();return buildings().filter(b=>(S.bSector==='all'||b.sector===S.bSector)&&(!q||hay(b).includes(q)))}
 function bListHTML(){const ld=lastDoneMap(),L=bFiltered();if(!L.length)return '<p class="mut" style="padding:28px;text-align:center">Aucune copro ne correspond à ta recherche.</p>';
  const by={};L.forEach(b=>{(by[b.sector]=by[b.sector]||[]).push(b)});
- return sectorsList().filter(s=>by[s]).map(s=>`<div class="gt"><span>${esc(s)}</span><span>${by[s].length}</span></div><div class="group">${by[s].map(b=>{const x=ld[b.id],st=freshState(b,ld);return `<button class="cell" onclick="App.openB('${b.id}')"><i class="fresh" style="background:${FRESH[st][0]}" title="${FRESH[st][1]}"></i><span class="txt"><b class="ell">${esc(b.label)}</b><small class="ell">${esc(addrLine(b))}</small></span><span class="val xs">${x?cap(agoTxt(daysAgo(x.date))):''}</span><span class="chev">${ic('right')}</span></button>`}).join('')}</div>`).join('')}
+ return cols(sectorsList().filter(s=>by[s]).map(s=>`<div class="gt"><span>${esc(s)}</span><span>${by[s].length}</span></div><div class="group">${by[s].map(b=>{const x=ld[b.id],st=freshState(b,ld);return `<button class="cell" onclick="App.openB('${b.id}')"><i class="fresh" style="background:${FRESH[st][0]}" title="${FRESH[st][1]}"></i><span class="txt"><b class="ell">${esc(b.label)}</b><small class="ell">${esc(addrLine(b))}</small></span><span class="val xs">${x?cap(agoTxt(daysAgo(x.date))):''}</span><span class="chev">${ic('right')}</span></button>`}).join('')}</div>`).join(''))}
 function initMap(){const el=$('#map');if(!el)return;if(!window.L){el.innerHTML='<p class="mut" style="padding:28px;text-align:center">Carte indisponible sans connexion.</p>';return}
  if(S.map){try{S.map.remove()}catch(e){}}const ld=lastDoneMap(),map=L.map(el);S.map=map;
  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
@@ -569,7 +606,7 @@ function viewTeam(){const t=todayStr(),ld=lastDoneMap(),st=staff();let tDone=0,t
  let h=`<div class="title"><div class="row"><div><h1>Équipe</h1><p>${longDate(t)}, en direct</p></div><button class="btn sm" onclick="App.syncNow()">${ic('refresh')}Actualiser</button></div></div>
  <div class="stats"><div><b class="tnum">${tDone}/${tAll}</b><small>copros faites</small></div><div><b>${working}</b><small>au travail</small></div><div><b style="color:${reps.length?'var(--red)':'inherit'}">${reps.length}</b><small>signalements</small></div></div>
  <button class="btn primary block" style="margin-top:14px" onclick="App.planFor()">${ic('cal')}Préparer un planning</button>
- <div class="gt">Avancement</div><div class="group">${st.map(s=>staffRow(s,DB[dayKey(t,s.id)])).join('')}</div>`;
+ <div class="gt">Avancement</div><div class="group">${st.map(s=>staffRow(s,DB[dayKey(t,s.id)])).join('')}</div>`;const split=h.indexOf('<div class="gt">Avancement</div>');
  const prep=all('d:').filter(d=>d.date>t&&d.byPatron&&d.items.length).sort((a,b)=>a.date.localeCompare(b.date)||staffName(a.staff).localeCompare(staffName(b.staff)));
  if(prep.length)h+=`<div class="gt">Plannings préparés</div><div class="group">${prep.map(d=>{const s=DB['s:'+d.staff]||{name:'?'};return `<button class="cell" onclick="App.staffDay('${d.staff}','${d.date}')">${avatar(s,'s')}<span class="txt"><b>${esc(s.name)}</b><small>${shortDate(d.date)}, ${plural(d.items.length,'copro')}</small></span><span class="chev">${ic('right')}</span></button>`}).join('')}</div>`;
  const pend=all('a:').filter(a=>a.status==='demande');if(pend.length)h+=`<div class="gt">Demandes d'absence</div><div class="group">${pend.map(leaveCell).join('')}</div>`;
@@ -579,7 +616,7 @@ function viewTeam(){const t=todayStr(),ld=lastDoneMap(),st=staff();let tDone=0,t
  h+=`<div class="gt"><span>Copros en retard</span><span>${late.length}</span></div><div class="group">${late.slice(0,S.lateAll?999:6).map(b=>{const x=ld[b.id];return `<button class="cell" onclick="App.openB('${b.id}')"><i class="fresh" style="background:${FRESH[freshState(b,ld)][0]}"></i><span class="txt"><b class="ell">${esc(b.label)}</b><small>${x?'Dernier passage '+agoTxt(daysAgo(x.date)):'Jamais faite'}</small></span><span class="chev">${ic('right')}</span></button>`}).join('')||'<p class="mut" style="padding:16px;margin:0">Tout est à jour.</p>'}${late.length>6&&!S.lateAll?`<button class="cell" onclick="S.lateAll=true;render()"><span class="txt" style="color:var(--lake);font-weight:600">Voir les ${late.length} copros</span></button>`:''}</div>
  <div class="gt">Heures cette semaine</div><div class="group">${st.map(s=>`<div class="cell">${avatar(s,'s')}<span class="txt"><b>${esc(s.name)}</b></span><span class="val tnum" style="color:var(--ink);font-weight:700">${fmtDur(weekMin(s.id))}</span></div>`).join('')}</div>
  <div class="gt">Qualité ce mois-ci</div><div class="group">${st.map(s=>{const q=avgQ(s.id,t.slice(0,7));return `<div class="cell">${avatar(s,'s')}<span class="txt"><b>${esc(s.name)}</b><small>${q?plural(q.n,'passage')+' noté'+(q.n>1?'s':''):'Aucune note'}</small></span>${q?`<span class="val">${stars(Math.round(q.avg))} <b class="tnum" style="color:var(--ink)">${q.avg.toFixed(1)}</b></span>`:''}</div>`}).join('')}</div>`;
- return h}
+ return h.slice(0,split)+cols(h.slice(split))}
 function staffRow(s,d){const ab=absentOn(s.id,todayStr());if(ab)return `<div class="cell">${avatar(s)}<span class="txt"><b>${esc(s.name)}</b><small>${ABS[ab.type]} jusqu'au ${shortDate(ab.to)}</small></span><span class="ico amber">${ic('sun')}</span></div>`;const a=d?d.items.filter(i=>i.status!=='skip'):[],done=a.filter(i=>i.status==='done').length,doing=a.find(i=>i.status==='doing');let st='Pas encore de planning';
  if(d&&d.status==='closed')st=`Journée terminée à ${hhmm(d.dayEnd)}`;else if(doing)st=`Chez ${esc((getB(doing.b)||{}).label||'?')} depuis ${hhmm(doing.t0)}`;else if(d&&d.dayStart){const last=a.filter(i=>i.status==='done').sort((x,y)=>y.t1-x.t1)[0];st=last?`A fini ${esc((getB(last.b)||{}).label)} à ${hhmm(last.t1)}`:`Au travail depuis ${hhmm(d.dayStart)}`}else if(a.length)st='Planning prêt, pas commencé';
  return `<button class="cell" onclick="App.staffDay('${s.id}')" style="align-items:flex-start">${avatar(s)}<span class="txt"><b>${esc(s.name)}</b><small>${st}</small>${a.length?`<span class="prog">${a.map(i=>`<i class="${i.status}"></i>`).join('')}</span>`:''}</span><span class="val tnum" style="color:var(--ink);font-weight:700">${a.length?`${done}/${a.length}`:''}</span></button>`}
@@ -594,7 +631,8 @@ function viewHist(){const ds=S.histDate,m=me(),P=isPatron(),mo=todayStr().slice(
  if(!days.length)h+=`<div class="group" style="margin-top:14px"><p class="mut" style="padding:22px;margin:0;text-align:center">Aucune journée enregistrée le ${longDate(ds).toLowerCase()}.</p></div>`;
  days.sort((a,b)=>staffName(a.staff).localeCompare(staffName(b.staff))).forEach(d=>{const w=workedMin(d),done=d.items.filter(i=>i.status==='done'),s=DB['s:'+d.staff]||{name:'?'};
   h+=`<div class="gt"><span>${esc(s.name)}</span><span class="tnum">${d.dayStart?hhmm(d.dayStart):'–'} à ${d.dayEnd?hhmm(d.dayEnd):'en cours'}</span></div><div class="group">${cell({ico:'clock',t:'Temps travaillé',s:`Pause de ${d.pause==null?conf().pause:d.pause} min`,v:w!=null?`<b style="color:var(--ink)">${fmtDur(w)}</b>`:'En cours'})}${done.map(it=>{const q=getQ(d.date,d.staff,it.b);return cell({ico:'checkc',tone:'green',t:esc((getB(it.b)||{label:'?'}).label),s:`<span class="tnum">${hhmm(it.t0)} à ${hhmm(it.t1)}</span>${it.comment?`<br>« ${esc(it.comment)} »`:''}${q&&q.comment?`<br>Patron : « ${esc(q.comment)} »`:''}`,v:q?`<span ${P?`onclick="App.rate('${d.date}','${d.staff}','${it.b}')"`:''}>${stars(q.stars)}</span>`:P?`<button class="btn sm" onclick="App.rate('${d.date}','${d.staff}','${it.b}')">${ic('star')}Noter</button>`:''})}).join('')}</div>`});
- h+=`<div class="btnrow" style="margin-top:20px"><button class="btn" onclick="App.exportCSV()">${ic('download')}Tableur</button><button class="btn primary" onclick="App.monthReport()">${ic('print')}Rapport PDF</button></div>`;return h}
+ const hs=h.indexOf('<div class="gt">');if(hs>0)h=h.slice(0,hs)+cols(h.slice(hs));
+ h+=`<div class="btnrow narrow" style="margin-top:20px"><button class="btn" onclick="App.exportCSV()">${ic('download')}Tableur</button><button class="btn primary" onclick="App.monthReport()">${ic('print')}Rapport PDF</button></div>`;return h}
 
 /* ================= Congés, stock, rapport ================= */
 function leaveCell(a){const s=DB['s:'+a.staff]||{name:'?'},P=isPatron(),stt={demande:['En attente','amber'],valide:['Validé','green'],refuse:['Refusé','red']}[a.status];
@@ -652,8 +690,8 @@ function viewSettings(){const c=conf(),m=me(),P=isPatron(),on=Sync.on();
   ${cell({ico:'tasks',tone:'green',t:'Tâches par défaut',v:String(c.tasks.length),on:'App.editHours()',chev:1})}</div>`}
  h+=`<div class="gt">Synchronisation</div><div class="group">${cell({ico:'cloud',tone:on?(S.sync==='ok'?'green':'red'):'grey',t:on?(S.sync==='ok'?'Connectée à la base équipe':'Hors ligne, envoi en attente'):'Mode local',s:on?(S.sync==='ok'?"Toute l'équipe voit les mêmes données":explainErr(S.syncMsg)):'Les données restent sur ce téléphone',on:'App.syncSetup()',chev:1})}${on&&P?cell({ico:'link',t:"Lien d'installation pour l'équipe",s:'À envoyer en privé à tes employés',on:'App.copyInvite()',chev:1}):''}</div>
  <div class="gt">Données</div><div class="group">${cell({ico:'download',tone:'grey',t:'Faire une sauvegarde',on:'App.exportJSON()',chev:1})}${cell({ico:'upload',tone:'grey',t:'Restaurer une sauvegarde',on:'App.importJSON()',chev:1})}${P?cell({ico:'trash',tone:'red',t:'Réinitialiser ce téléphone',cls:'danger',on:'App.resetLocal()'}):''}</div>
- <p class="mut xs" style="text-align:center;margin:26px 0 8px">Cap-Cer Net, version 3.0</p>`;
- return h}
+ <p class="mut xs" style="text-align:center;margin:26px 0 8px">Cap-Cer Net, version 3.1</p>`;
+ const ps=h.indexOf('<div class="group">');return h.slice(0,ps)+cols('<div class="gt">Outils</div>'+h.slice(ps))}
 function explainErr(m){m=String(m||'');if(/42P01|PGRST205|does not exist|Could not find the table/i.test(m))return "La table n'existe pas encore : lance le script SQL dans Supabase";if(/401|403|42501|row-level|Invalid API key|JWT/i.test(m))return 'Clé ou code équipe refusé : vérifie que le code est le même que dans le script SQL';if(/Failed to fetch|NetworkError|Load failed|TypeError/i.test(m))return 'Pas de réseau ou adresse du projet incorrecte';return m.slice(0,160)||'Erreur inconnue'}
 
 /* ================= Actions ================= */
