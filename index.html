@@ -8,6 +8,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Cap-Cer Net">
 <meta name="theme-color" content="#1B2B3A">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="color-scheme" content="light dark">
 <script>(function(){try{var p=localStorage.getItem("ccn_theme");p=p?p.replace(/"/g,""):"auto";var d=p==="dark"||(p!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme:dark)").matches);document.documentElement.setAttribute("data-theme",d?"dark":"light")}catch(e){}})()</script>
 <title>Cap-Cer Net</title>
@@ -631,7 +633,7 @@ function events(){const out=[],min=todayStr(new Date(Date.now()-7*864e5));for(co
 function evText(e){const n=esc(staffName(e.staff)),b=e.b?esc((getB(e.b)||{label:'?'}).label):'';return {start:[`${n} a commencé sa journée`,'clock',''],end:[`${n} a terminé sa journée`,'flag','green'],done:[`${n} a terminé ${b}`,'checkc','green'],rep:[`${n} signale un problème à ${b}`,'alert','red'],leave:[`${n} demande une absence`,'sun','amber'],need:[`${n} demande : ${esc(e.what)}`,'box','amber']}[e.type]}
 const unseen=()=>{const s=ls.get('ccn_seen',0);return events().filter(e=>e.ts>s&&e.staff!==(me()||{}).id).length};
 function bellBtn(){const n=unseen();return `<button id="bellBtn" class="iconbtn" onclick="App.activity()" aria-label="Activité de l'équipe">${ic('bell')}${n?`<span class="count">${n>9?'9+':n}</span>`:''}</button>`}
-function watchEvents(){if(!me()||!isPatron())return;const ev=events().filter(e=>e.staff!==me().id);const top=ev[0];if(!top)return;if(S.lastEvt==null){S.lastEvt=top.ts;return}if(top.ts>S.lastEvt){const fresh=ev.filter(e=>e.ts>S.lastEvt);S.lastEvt=top.ts;const t=evText(fresh[0]);toast(t[0].replace(/&#39;/g,"'").replace(/&amp;/g,'&'),4000);try{if('Notification' in window&&Notification.permission==='granted'&&document.hidden)new Notification('Cap-Cer Net',{body:t[0].replace(/&#39;/g,"'")})}catch(e){}const bb=$('#bellBtn');if(bb)bb.outerHTML=bellBtn()}}
+function watchEvents(){if(!me()||!isPatron())return;const ev=events().filter(e=>e.staff!==me().id);const top=ev[0];if(!top)return;if(S.lastEvt==null){S.lastEvt=top.ts;return}if(top.ts>S.lastEvt){const fresh=ev.filter(e=>e.ts>S.lastEvt);S.lastEvt=top.ts;const t=evText(fresh[0]);toast(t[0].replace(/&#39;/g,"'").replace(/&amp;/g,'&'),4000);try{if('Notification' in window&&Notification.permission==='granted'&&document.hidden&&!Push.isOn())new Notification('Cap-Cer Net',{body:t[0].replace(/&#39;/g,"'")})}catch(e){}const bb=$('#bellBtn');if(bb)bb.outerHTML=bellBtn()}}
 function pushNotify(title,message,tags,priority){const topic=conf().ntfy;if(!topic)return;const job={topic,title,message,tags:tags||[],priority:priority||3};const q=ls.get('ccn_ntfyq',[]);q.push(job);ls.set('ccn_ntfyq',q.slice(-30));sendNotifs()}
 let sendingN=false;
 async function sendNotifs(){if(sendingN)return;const q=ls.get('ccn_ntfyq',[]);if(!q.length)return;sendingN=true;try{while(q.length){const r=await fetch('https://ntfy.sh/',{method:'POST',body:JSON.stringify(q[0])});if(!r.ok)break;q.shift();ls.set('ccn_ntfyq',q)}}catch(e){}sendingN=false}
@@ -757,7 +759,7 @@ function viewTeam(){const t=todayStr(),ld=lastDoneMap(),st=staff();let tDone=0,t
  const reps=all('r:').filter(r=>!r.done).sort((a,b)=>b.ts-a.ts);
  let h=`<div class="title"><div class="row"><div><h1>Équipe</h1><p>${longDate(t)}, en direct</p></div><button class="btn sm" onclick="App.syncNow()">${ic('refresh')}Actualiser</button></div></div>
  <div class="stats"><div><b class="tnum">${tDone}/${tAll}</b><small>copros faites</small></div><div><b>${working}</b><small>au travail</small></div><div><b style="color:${reps.length?'var(--red)':'inherit'}">${reps.length}</b><small>signalements</small></div></div>
- <button class="btn primary block" style="margin-top:14px" onclick="App.planFor()">${ic('cal')}Préparer un planning</button>
+ <button class="btn primary block" style="margin-top:14px" onclick="App.planFor()">${ic('cal')}Préparer un planning</button>${coverBlock()}
  <div class="gt">Avancement</div><div class="group">${st.map(s=>staffRow(s,DB[dayKey(t,s.id)])).join('')}</div>`;const split=h.indexOf('<div class="gt">Avancement</div>');
  const prep=all('d:').filter(d=>d.date>t&&d.byPatron&&d.items.length).sort((a,b)=>a.date.localeCompare(b.date)||staffName(a.staff).localeCompare(staffName(b.staff)));
  if(prep.length)h+=`<div class="gt">Plannings préparés</div><div class="group">${prep.map(d=>{const s=DB['s:'+d.staff]||{name:'?'};return `<button class="cell" onclick="App.staffDay('${d.staff}','${d.date}')">${avatar(s,'s')}<span class="txt"><b>${esc(s.name)}</b><small>${shortDate(d.date)}, ${plural(d.items.length,'copro')}${d.note?', avec une note':''}</small></span><span class="chev">${ic('right')}</span></button>`}).join('')}</div>`;
@@ -838,11 +840,12 @@ function viewSettings(){const c=conf(),m=me(),P=isPatron(),on=Sync.on();
  <div class="gt">Mon profil</div>
  <div class="group"><div class="cell">${avatar(m)}<span class="txt"><b>${esc(m.name)}</b><small>${P?'Patron':'Employé'}</small></span></div>
   ${cell({ico:'logout',tone:'grey',t:"Changer d'utilisateur",on:'App.logout()',chev:1})}
+   ${cell({ico:'bell',tone:Push.state()==='on'?'green':'amber',t:'Notifications',s:Push.line(),on:'App.pushSetup()',chev:1})}
   ${cell({ico:'nav',t:'Application GPS',v:NAVNAME[myNav()],on:'App.pickNav()',chev:1})}
   ${cell({ico:'moon',t:'Apparence',v:THEMES[themePref()],on:'App.pickTheme()',chev:1})}</div>`;
  if(P){h+=`<div class="gt">Gestion</div><div class="group">
   ${cell({ico:'mega',tone:'amber',t:"Message à l'équipe",s:c.message?esc(c.message):'Aucun message affiché',on:'App.editMsg()',chev:1})}
-  ${cell({ico:'bell',tone:c.ntfy?'green':'amber',t:'Notifications sur mon téléphone',s:c.ntfy?'Activées':'Être prévenu quand une copro est faite',on:'App.notifSetup()',chev:1})}
+  ${cell({ico:'repeat',tone:'amber',t:'Remplacer une absence',s:"Répartir les copros d'un absent entre les autres",on:'App.replace()',chev:1})}
   ${cell({ico:'users',t:'Équipe',v:String(staff().length),on:'App.staffList()',chev:1})}
   ${cell({ico:'clock',t:'Horaires et pause',v:`<span class="tnum">${c.start.replace(':','h')} à ${c.end.replace(':','h')}</span>`,on:'App.editHours()',chev:1})}
   ${cell({ico:'tasks',tone:'green',t:'Tâches par défaut',v:String(c.tasks.length),on:'App.editHours()',chev:1})}</div>`}
@@ -878,7 +881,7 @@ function watchChat(){const m=me();if(!m)return;let top=0;const inc=[];for(const 
  if(top>S.lastMsg){const fresh=inc.filter(x=>x.ts>S.lastMsg).sort((a,b)=>a.ts-b.ts);S.lastMsg=top;
   const show=fresh.filter(x=>!(S.chat&&S.chat.conv===x.c&&!document.hidden));
   if(show.length){const x=show[show.length-1],msg=`${staffName(x.f)}${x.c===TEAM?' (équipe)':''} : ${String(x.t).replace(/\s+/g,' ').slice(0,70)}`;toast(msg,4500,'msg');
-   try{if('Notification' in window&&Notification.permission==='granted'&&document.hidden)new Notification('Cap-Cer Net',{body:msg})}catch(e){}}
+   try{if('Notification' in window&&Notification.permission==='granted'&&document.hidden&&!Push.isOn())new Notification('Cap-Cer Net',{body:msg})}catch(e){}}
   Chat.badge()}}
 
 const Chat={
@@ -982,7 +985,7 @@ const Chat={
   const cv=this.convs().find(x=>x.id===c.conv),last=cv&&cv.msgs.length?cv.msgs[cv.msgs.length-1].ts:0,ts=Math.max(nowSrv(),last+1),id=uid();
   putMany([['m:'+id,{id,c:c.conv,f:m.id,t:t.slice(0,2000),ts}]],true);
   ta.value='';ta.style.height='auto';$('#csend').disabled=true;this.typingOff();c.stick=true;c.sel=null;
-  if(m.role!=='patron'&&conf().nMsg!==false&&(c.conv===TEAM||c.conv===dmId(m.id,bossId())))pushNotify('💬 '+m.name+(c.conv===TEAM?' (équipe)':''),t.slice(0,160),['speech_balloon']);
+  {const grp=!!(cv&&cv.group);notify({to:grp?this.others().map(s=>s.id):cv&&cv.peer?[cv.peer.id]:[],cat:'chat',title:m.name+(grp?' (équipe)':''),body:t.slice(0,160),url:'./?go=chat:'+c.conv,tag:'chat-'+c.conv,ntfy:{on:m.role!=='patron'&&conf().nMsg!==false&&(c.conv===TEAM||c.conv===dmId(m.id,bossId())),title:'💬 '+m.name+(grp?' (équipe)':''),tags:['speech_balloon']}})}
   this.drawThread(true);ta.focus()}
 };
 
@@ -992,8 +995,8 @@ const App={
  close(){$('#modal').innerHTML='';document.body.classList.remove('noscroll');if(S.dirty){S.dirty=false;render()}},
  login(id){const s=DB['s:'+id];if(s&&s.pin){sheet(`<h2>Bonjour ${esc(s.name)}</h2><p>Entre ton mot de passe (${s.pin.length} chiffres)</p>`,`<div class="pinpad"><input id="pin" class="inp tnum" type="password" inputmode="numeric" maxlength="6" autocomplete="off" onkeydown="if(event.key==='Enter')App.checkPin('${id}')" oninput="if(this.value.length===${s.pin.length})App.checkPin('${id}')"></div><button class="btn primary block" onclick="App.checkPin('${id}')">Valider</button>`);setTimeout(()=>{const p=$('#pin');if(p)p.focus()},200)}else this.setMe(id)},
  checkPin(id){const p=$('#pin');if(p.value===DB['s:'+id].pin){this.close();this.setMe(id)}else{p.value='';toast('Mot de passe incorrect, réessaie')}},
- setMe(id){Chat.reset();ls.set('ccn_me',id);S.tab='today';render();watchChat();Chat.beat()},
- logout(){Chat.reset();ls.set('ccn_me',null);render()},
+ setMe(id){Chat.reset();ls.set('ccn_me',id);S.tab='today';render();watchChat();Chat.beat();Push.sync(true);runGo()},
+ logout(){Push.unlink();Chat.reset();ls.set('ccn_me',null);render()},
  pickNav(){sheet('<h2>Application GPS</h2><p>Utilisée par le bouton Itinéraire</p>',`<div class="group">${Object.entries(NAVNAME).map(([k,l])=>cell({ico:k===myNav()?'checkc':'nav',tone:k===myNav()?'green':'grey',t:l,on:`App.setNav('${k}')`})).join('')}</div>`)},
  setNav(k){ls.set('ccn_nav',k);this.close();render();toast('Application GPS : '+NAVNAME[k])},
  pickTheme(){const cur=themePref(),I={auto:'phone',light:'sun',dark:'moon'},T={auto:'Suit le réglage de ton téléphone',light:'Fond clair',dark:'Fond sombre, plus reposant le soir'};sheet('<h2>Apparence</h2><p>Ce choix est gardé sur ce téléphone</p>',`<div class="group">${Object.entries(THEMES).map(([k,l])=>cell({ico:k===cur?'checkc':I[k],tone:k===cur?'green':'grey',t:l,s:T[k],on:`App.setTheme('${k}')`})).join('')}</div>`)},
@@ -1009,24 +1012,24 @@ const App={
  selSort(v){S.selSort=v;render()},
  selHide(v){S.selHide=v;$('#selList').innerHTML=selListHTML()},
  async makePlan(){if(!S.sel.size)return toast('Coche au moins une copro');const F=S.selFor,t=F?F.date:todayStr(),c=conf(),m=F?{id:F.staff}:me();
-  let day=DB[dayKey(t,m.id)]||{date:t,staff:m.id,start:c.start,pause:holidayName(t)?c.pauseHoliday:c.pause,items:[],status:'plan'};if(F)day.byPatron=me().id;
+  let day=DB[dayKey(t,m.id)]||{date:t,staff:m.id,start:c.start,pause:holidayName(t)?c.pauseHoliday:c.pause,items:[],status:'plan'};const existed=day.items.some(i=>i.status!=='skip');if(F)day.byPatron=me().id;
   const notes=F?S.selNotes:Object.fromEntries(day.items.filter(i=>i.note).map(i=>[i.b,i.note]));
   const keep=day.items.filter(i=>i.status==='done'||i.status==='doing'),kept=new Set(keep.map(i=>i.b)),todo=[...S.sel].filter(id=>!kept.has(id));
   toast('Calcul du meilleur trajet…');let origin=keep.slice().reverse().map(i=>getB(i.b)).find(b=>b&&b.lat!=null)||(F?null:await getPos(4000));
-  day=JSON.parse(JSON.stringify(day));day.items=[...keep,...orderIds(todo,origin).map(b=>notes[b]?{b,status:'todo',note:notes[b]}:{b,status:'todo'})];day.updated=Date.now();day.byPatron=day.byPatron||null;if(F){day.byPatron=me().id;const nt=(S.selNote||'').trim();if(nt)day.note=nt;else delete day.note}S.selOpen=false;S.dirty=false;S.selFor=null;if(F)S.tab='team';put(dayKey(t,m.id),day);window.scrollTo(0,0);toast(F?`Planning de ${staffName(m.id)} prêt pour le ${shortDate(t).toLowerCase()}`:'Planning créé')},
+  day=JSON.parse(JSON.stringify(day));day.items=[...keep,...orderIds(todo,origin).map(b=>notes[b]?{b,status:'todo',note:notes[b]}:{b,status:'todo'})];day.updated=Date.now();day.byPatron=day.byPatron||null;if(F){day.byPatron=me().id;const nt=(S.selNote||'').trim();if(nt)day.note=nt;else delete day.note}S.selOpen=false;S.dirty=false;S.selFor=null;if(F)S.tab='team';put(dayKey(t,m.id),day);if(F)notify({to:[m.id],cat:'plan',title:existed?'Planning modifié':'Planning prêt',body:`${me().name} a ${existed?'modifié':'préparé'} ta journée du ${shortDate(t).toLowerCase()} : ${plural(day.items.filter(i=>i.status!=='skip').length,'copro')}.`,url:'./?go=today',tag:'plan-'+t});window.scrollTo(0,0);toast(F?`Planning de ${staffName(m.id)} prêt pour le ${shortDate(t).toLowerCase()}`:'Planning créé')},
  pickNote(bid){const b=getB(bid)||{label:'?'},old=S.selNotes[bid]||'';sheet(`<h2>Consigne</h2><p>${esc(b.label)}, pour ${esc(staffName(S.selFor.staff))}</p>`,`<label class="field"><span>Ce qu'il doit savoir ou faire ici</span><textarea id="pn_t" class="inp" rows="3" placeholder="Ex. Vitres du hall en priorité, local poubelles à vérifier">${esc(old)}</textarea></label><div class="btnrow">${old?`<button class="btn danger" onclick="App.pickNoteSave('${bid}',1)">Retirer</button>`:''}<button class="btn primary" onclick="App.pickNoteSave('${bid}')">Enregistrer</button></div>`);setTimeout(()=>{const t=$('#pn_t');if(t)t.focus()},250)},
  pickNoteSave(bid,clear){const v=clear?'':$('#pn_t').value.trim();if(v)S.selNotes[bid]=v;else delete S.selNotes[bid];this.close();const el=$('#selList');if(el)el.innerHTML=selListHTML();toast(v?'Consigne ajoutée':'Consigne retirée')},
  dayMut(fn){const k=dayKey(todayStr(),me().id);if(!DB[k])return;const d=JSON.parse(JSON.stringify(DB[k]));fn(d);d.updated=Date.now();put(k,d)},
  startDay(){this.dayMut(d=>{d.dayStart=Date.now();d.status='live'});toast('Journée pointée, bon courage')},
  endDay(){const d=myDay(),a=d.items.filter(i=>i.status!=='skip'),left=a.filter(i=>i.status!=='done').length;sheet('<h2>Terminer la journée ?</h2>',`<p>${a.length-left} sur ${a.length} copros terminées.${left?` Les ${left} restantes repasseront en priorité demain.`:''}</p><div class="btnrow"><button class="btn" onclick="App.close()">Pas encore</button><button class="btn success" onclick="App.confirmEnd()">${ic('flag')}Terminer</button></div>`)},
- confirmEnd(){this.close();this.dayMut(d=>{d.dayEnd=Date.now();d.status='closed';if(!d.dayStart)d.dayStart=d.dayEnd;d.items.forEach(i=>{if(i.status==='doing')i.status='todo'})});{const d=myDay(),a=d.items.filter(x=>x.status!=='skip'),w=workedMin(d);if(conf().nEnd!==false)pushNotify(`${me().name} a terminé sa journée`,`${a.filter(x=>x.status==='done').length} sur ${a.length} copros faites${w!=null?', '+fmtDur(w)+' travaillées':''}.`,['checkered_flag'])}toast('Journée terminée, bon repos')},
+ confirmEnd(){this.close();this.dayMut(d=>{d.dayEnd=Date.now();d.status='closed';if(!d.dayStart)d.dayStart=d.dayEnd;d.items.forEach(i=>{if(i.status==='doing')i.status='todo'})});{const d=myDay(),a=d.items.filter(x=>x.status!=='skip'),w=workedMin(d);{const ti=`${me().name} a terminé sa journée`,bo=`${a.filter(x=>x.status==='done').length} sur ${a.length} copros faites${w!=null?', '+fmtDur(w)+' travaillées':''}.`;notify({to:[bossId()],cat:'done',title:ti,body:bo,url:'./?go=team',tag:'end-'+me().id,ntfy:{on:conf().nEnd!==false,tags:['checkered_flag']}})}}toast('Journée terminée, bon repos')},
  reopenDay(){this.dayMut(d=>{d.status='live';delete d.dayEnd})},
  setPause(v){this.dayMut(d=>d.pause=v)},
  setStart(v){if(v)this.dayMut(d=>d.start=v)},
  startItem(i){this.close();this.dayMut(d=>{d.items.forEach(x=>{if(x.status==='doing'){x.status='todo';delete x.t0}});const it=d.items[i];it.status='doing';it.t0=Date.now();if(!d.dayStart){d.dayStart=it.t0;d.status='live'}})},
  finishItem(i){const it=myDay().items[i],b=getB(it.b)||{id:'',label:'?'};const cur=it.status==='done'?(it.checks||[]):[];
   sheet(`<h2>${esc(b.label)}</h2><p>Coche ce qui a été fait</p>`,`<div class="checks">${tasksOf(b).map(t=>`<label class="chk"><input type="checkbox" value="${esc(t)}" ${cur.includes(t)?'checked':''}><span>${esc(t)}</span></label>`).join('')}</div><button class="link" onclick="document.querySelectorAll('.checks input').forEach(x=>x.checked=true)">${ic('check')}Tout cocher</button><label class="field"><span>Commentaire (facultatif)</span><textarea id="dcom" class="inp" rows="2" placeholder="Vitres du 2e non faites, ampoule grillée…">${esc(it.comment||'')}</textarea></label><div class="btnrow"><button class="btn" onclick="App.report('${b.id}')">${ic('alert')}Signaler</button><button class="btn success" onclick="App.confirmDone(${i})">${ic('check')}Valider</button></div>`)},
- confirmDone(i){const checks=[...document.querySelectorAll('.checks input:checked')].map(x=>x.value),com=$('#dcom').value.trim();this.close();const was=myDay().items[i].status;this.dayMut(d=>{const it=d.items[i];if(it.status!=='done')it.t1=Date.now();it.status='done';if(!it.t0)it.t0=it.t1;it.checks=checks;it.comment=com;if(!d.dayStart){d.dayStart=it.t0;d.status='live'}});if(was!=='done'){const dd=myDay(),a=dd.items.filter(x=>x.status!=='skip'),b0=getB(dd.items[i].b)||{label:'?'};if(conf().nDone!==false)pushNotify(`${me().name} a terminé ${b0.label}`,`À ${hhmm(Date.now())}, ${a.filter(x=>x.status==='done').length} sur ${a.length} copros faites aujourd'hui.${com?' Commentaire : '+com:''}`,['white_check_mark']);const next=dd.items.find(x=>x.status==='todo');toast(next?'Terminé. Prochaine : '+((getB(next.b)||{}).label||''):'Tout est fait pour aujourd\'hui',3200)}},
+ confirmDone(i){const checks=[...document.querySelectorAll('.checks input:checked')].map(x=>x.value),com=$('#dcom').value.trim();this.close();const was=myDay().items[i].status;this.dayMut(d=>{const it=d.items[i];if(it.status!=='done')it.t1=Date.now();it.status='done';if(!it.t0)it.t0=it.t1;it.checks=checks;it.comment=com;if(!d.dayStart){d.dayStart=it.t0;d.status='live'}});if(was!=='done'){const dd=myDay(),a=dd.items.filter(x=>x.status!=='skip'),b0=getB(dd.items[i].b)||{label:'?'};notify({to:[bossId()],cat:'done',title:`${me().name} a terminé ${b0.label}`,body:`À ${hhmm(Date.now())}, ${a.filter(x=>x.status==='done').length} sur ${a.length} copros faites aujourd'hui.${com?' Commentaire : '+com:''}`,url:'./?go=team',tag:'done-'+me().id,ntfy:{on:conf().nDone!==false,tags:['white_check_mark']}});const next=dd.items.find(x=>x.status==='todo');toast(next?'Terminé. Prochaine : '+((getB(next.b)||{}).label||''):'Tout est fait pour aujourd\'hui',3200)}},
  itemMenu(i){const d=myDay(),it=d.items[i],b=getB(it.b)||{id:'',label:'?',sector:''};
   const rows=[];
   if(it.status==='todo')rows.push(cell({ico:'play',t:'Commencer',on:`App.startItem(${i})`}));
@@ -1063,7 +1066,7 @@ const App={
  /* signalements */
  report(bid){const b=getB(bid)||{label:'?'};S.repPhoto=null;sheet(`<h2>Signaler un problème</h2><p>${esc(b.label)}</p>`,`<label class="field"><span>Que se passe-t-il ?</span><textarea id="rtxt" class="inp" rows="4" placeholder="Vitre cassée au 1er, porte du hall qui ne ferme plus…"></textarea></label><div id="rph" style="margin-top:10px"></div><div class="btnrow"><button class="btn" onclick="App.repPhoto()">${ic('camera')}Photo</button><button class="btn primary" onclick="App.saveReport('${bid}')">Envoyer au patron</button></div>`)},
  async repPhoto(){const d=await pickImage(800);if(!d)return;S.repPhoto=d;$('#rph').innerHTML=`<img src="${d}" alt="" style="width:100%;border-radius:14px">`},
- async saveReport(bid){const t=$('#rtxt').value.trim();if(!t)return toast('Décris le problème en quelques mots');if(this._rep)return;this._rep=true;try{const id='r'+uid(),ph=S.repPhoto;let ok=false;if(ph){toast('Envoi de la photo…',6000);ok=await Promise.race([savePhoto('ph:'+id,ph),new Promise(r=>setTimeout(()=>r(true),6000))])}put('r:'+id,{id,b:bid,staff:me().id,date:todayStr(),text:t,photo:ok?Date.now():null,done:false,ts:Date.now()});if(conf().nRep!==false)pushNotify(`Problème signalé à ${(getB(bid)||{label:'?'}).label}`,`${me().name} : ${t}`,['warning'],4);S.repPhoto=null;this.close();toast(ph&&!ok?'Signalement envoyé, sans la photo (mémoire pleine)':'Signalement envoyé au patron')}finally{this._rep=false}},
+ async saveReport(bid){const t=$('#rtxt').value.trim();if(!t)return toast('Décris le problème en quelques mots');if(this._rep)return;this._rep=true;try{const id='r'+uid(),ph=S.repPhoto;let ok=false;if(ph){toast('Envoi de la photo…',6000);ok=await Promise.race([savePhoto('ph:'+id,ph),new Promise(r=>setTimeout(()=>r(true),6000))])}put('r:'+id,{id,b:bid,staff:me().id,date:todayStr(),text:t,photo:ok?Date.now():null,done:false,ts:Date.now()});notify({to:[bossId()],cat:'rep',title:`Problème signalé à ${(getB(bid)||{label:'?'}).label}`,body:`${me().name} : ${t}`,url:'./?go=team',urgent:true,ntfy:{on:conf().nRep!==false,tags:['warning'],pr:4}});S.repPhoto=null;this.close();toast(ph&&!ok?'Signalement envoyé, sans la photo (mémoire pleine)':'Signalement envoyé au patron')}finally{this._rep=false}},
  resolve(id){const r=DB['r:'+id];put('r:'+id,{...r,done:true,doneBy:me().id,doneAt:Date.now()});if($('#modal').innerHTML&&r)this.openB(r.b);toast('Marqué comme réglé')},
  /* historique */
  histNav(n){const d=new Date(S.histDate+'T12:00');d.setDate(d.getDate()+n);S.histDate=todayStr(d);render()},
@@ -1078,6 +1081,53 @@ const App={
  notifOpt(k,v){put('cfg',{...conf(),[k]:v})},
  notifTest(){pushNotify('Cap-Cer Net','Les notifications fonctionnent. Tu seras prévenu à chaque copro terminée.',['bell']);toast('Test envoyé, regarde ton téléphone')},
  notifBrowser(){if(!('Notification' in window))return toast('Ajoute d\'abord l\'appli à l\'écran d\'accueil pour activer cette option',4500);Notification.requestPermission().then(p=>toast(p==='granted'?'Alertes de l\'appli activées':'Alertes refusées dans les réglages du téléphone',4000))},
+ /* notifications sur le téléphone */
+ pushSetup(keep){ls.set('ccn_pushseen',1);sheet("<h2>Notifications</h2><p>Être prévenu même quand l'appli est fermée</p>",Push.body(),false,keep)},
+ /* ouvrir un écran depuis une notification (lien « ?go=… ») */
+ go(x){const m=me();if(!m||!x)return;const i=String(x).indexOf(':'),k=i<0?String(x):String(x).slice(0,i),v=i<0?'':String(x).slice(i+1);
+  if(S.chat)Chat.close();if($('#modal').innerHTML)this.close();
+  if(k==='chat')Chat.open(v||undefined);else if(k==='team')this.tab(isPatron()?'team':'today');else if(k==='today'||k==='hist')this.tab(k);else if(k==='leaves')this.leaves();else if(k==='stock')this.stock()},
+ /* remplacer une absence : répartir les copros d'un absent entre les personnes présentes */
+ replace(sid,ds){if(!isPatron())return;if(sid)return this.replaceGo(sid,ds||todayStr());const t=todayStr();sheet('<h2>Remplacer une absence</h2><p>Choisis le jour, puis la personne absente</p>',`<label class="field"><span>Jour</span><input id="rp_d" class="inp tnum" type="date" value="${t}" min="${t}" onchange="App.replace2(this.value)"></label><div id="rp_l">${this.replaceList(t)}</div>`)},
+ replaceList(ds){return `<div class="gt">Qui est absent ?</div><div class="group">${staff().map(s=>{const n=todoOf(s.id,ds).length,ab=absentOn(s.id,ds);return `<button class="cell" onclick="App.replaceGo('${s.id}',document.getElementById('rp_d').value)">${avatar(s,'s')}<span class="txt"><b>${esc(s.name)}</b><small>${ab?ABS[ab.type]+' ce jour-là, ':''}${n?plural(n,'copro')+' à répartir':'rien à répartir'}</small></span><span class="chev">${ic('right')}</span></button>`}).join('')}</div>`},
+ replace2(ds){const l=$('#rp_l');if(l&&ds)l.innerHTML=this.replaceList(ds)},
+ async replaceGo(sid,ds){if(!isPatron())return;if(!ds)return toast('Choisis un jour');if(ds<todayStr())return toast("Choisis aujourd'hui ou un jour à venir",3500);
+  if(Sync.on()){try{await pull(false)}catch(e){}}
+  const items=todoOf(sid,ds),when=ds===todayStr()?"aujourd'hui":'le '+shortDate(ds).toLowerCase();
+  if(!items.length)return toast(`${staffName(sid)} n'a aucune copro à répartir ${when}`,4000);
+  const cands=staff().filter(s=>s.id!==sid&&!absentOn(s.id,ds)&&!dayClosed(s.id,ds)).map(s=>s.id);
+  if(!cands.length)return toast("Personne n'est disponible ce jour-là (absent ou journée terminée)",4500);
+  const pool=staff().filter(s=>cands.includes(s.id)&&(s.role!=='patron'||todoOf(s.id,ds).length>0)).map(s=>s.id);
+  S.rep={sid,ds,items:items.map(i=>({b:i.b,note:i.note||''})),cands,to:autoSplit(items,pool.length?pool:cands,ds)};
+  this.replaceDraw()},
+ replaceDraw(keep){const R=S.rep;if(!R)return;const c=conf(),dur=b=>((getB(b)||{}).duration||c.duration),cost=b=>dur(b)+c.travel,cap=toMin(c.end)-toMin(c.start)-(holidayName(R.ds)?c.pauseHoliday:c.pause),when=R.ds===todayStr()?"aujourd'hui":shortDate(R.ds).toLowerCase();
+  const rows=R.items.map(it=>{const b=getB(it.b)||{label:'?',sector:''};return `<div class="cell"><span class="txt"><b class="ell">${esc(b.label)}</b><small>${esc(b.sector||'')}${b.sector?', ':''}${fmtDur(dur(it.b))}</small></span><select class="inp" style="width:auto;max-width:46%;flex:none" aria-label="Qui fait ${esc(b.label)}" onchange="App.replaceSet('${it.b}',this.value)">${R.cands.map(id=>`<option value="${id}"${R.to[it.b]===id?' selected':''}>${esc(staffName(id))}</option>`).join('')}</select></div>`}).join('');
+  const tots=R.cands.map(id=>{const mine=R.items.filter(it=>R.to[it.b]===id);if(!mine.length)return null;const d=DB[dayKey(R.ds,id)],base=d?d.items.filter(i=>i.status==='todo'||i.status==='doing').reduce((n,i)=>n+cost(i.b),0):0;return {id,mine,tot:base+mine.reduce((n,it)=>n+cost(it.b),0)}}).filter(Boolean),
+   sum=tots.map(({id,mine,tot})=>{const s=DB['s:'+id]||{name:'?'};return `<div class="cell">${avatar(s,'s')}<span class="txt"><b>${esc(s.name)}</b><small>${plural(mine.length,'copro')} en plus, ${fmtDur(tot)} à faire ${when}</small></span>${tot>cap?'<span class="badge red plain">Trop chargé</span>':''}</div>`}).join(''),
+   over=tots.filter(x=>x.tot>cap).map(x=>staffName(x.id));
+  sheet(`<h2>Remplacer ${esc(staffName(R.sid))}</h2><p>${plural(R.items.length,'copro')} à répartir, ${when}</p>`,`<div class="gt">Qui fait quoi</div><div class="group">${rows}</div><div class="gt">Après la répartition</div><div class="group">${sum}</div><p class="mut xs" style="margin:10px 4px 0">Chaque copro est rangée au meilleur endroit du trajet de la personne, avec la consigne «\u00a0Remplace ${esc(staffName(R.sid)).replace(/ /g,'\u00a0')}\u00a0». Chaque remplaçant est prévenu par notification.</p><div style="position:sticky;bottom:calc(-26px - env(safe-area-inset-bottom));margin-top:6px;padding:16px 0 calc(12px + env(safe-area-inset-bottom));background:linear-gradient(to bottom,transparent,var(--bg) 14px)">${over.length?`<p id="rpOver" style="margin:0 2px 8px;font-size:13px;font-weight:700;color:var(--red)">Journée trop longue : ${over.map(esc).join(', ')}</p>`:''}<button class="btn primary block" onclick="App.replaceApply()">${ic('repeat')}Confier ces copros</button></div>`,true,keep)},
+ replaceSet(b,id){const R=S.rep;if(!R||!R.cands.includes(id))return;R.to[b]=id;this.replaceDraw(true)},
+ async replaceApply(){const R=S.rep;if(!R||R.busy||!isPatron())return;R.busy=true;
+  try{if(Sync.on()){try{await pull(false)}catch(e){}}
+   const k=dayKey(R.ds,R.sid),src=DB[k],live=new Map((src?src.items.filter(i=>i.status==='todo'):[]).map(i=>[i.b,i])),moves=R.items.filter(it=>live.has(it.b)&&R.cands.includes(R.to[it.b])&&!dayClosed(R.to[it.b],R.ds));
+   if(!moves.length){S.rep=null;this.close();return toast('Rien à répartir : le planning a changé entre-temps',4500)}
+   const c=conf(),by=me(),ab=staffName(R.sid),when=R.ds===todayStr()?"aujourd'hui":'le '+shortDate(R.ds).toLowerCase(),rows=[],cnt={},group={};
+   moves.forEach(it=>{(group[R.to[it.b]]=group[R.to[it.b]]||[]).push(it.b)});
+   for(const [rid,bids] of Object.entries(group)){const rk=dayKey(R.ds,rid),day=DB[rk]?JSON.parse(JSON.stringify(DB[rk])):{date:R.ds,staff:rid,start:c.start,pause:holidayName(R.ds)?c.pauseHoliday:c.pause,items:[],status:'plan'};let added=0;
+    for(const bid of bids){const o=live.get(bid),note=`Remplace ${ab}, absent.${o.note?' '+o.note:''}`,dup=day.items.find(i=>i.b===bid);
+     if(dup){if(dup.status==='skip'){dup.status='todo';dup.note=note;added++}continue}
+     const todo=day.items.filter(i=>i.status==='todo'),pos=bestPos(todo.map(i=>i.b),bid),ref=todo[pos],at=ref?day.items.indexOf(ref):(todo.length?day.items.indexOf(todo[todo.length-1])+1:day.items.length);
+     day.items.splice(at,0,{b:bid,status:'todo',note});added++}
+    day.byPatron=by.id;day.updated=Date.now();rows.push([rk,day]);cnt[rid]=added}
+   const left=JSON.parse(JSON.stringify(src));left.items=left.items.filter(i=>!(i.status==='todo'&&moves.some(m=>m.b===i.b)));left.updated=Date.now();rows.push([k,left]);
+   putMany(rows,true);S.rep=null;this.close();render();
+   const ids=Object.keys(cnt).filter(id=>cnt[id]);
+   ids.forEach(id=>notify({to:[id],cat:'plan',title:'Planning modifié',body:`${by.name} t'a confié ${plural(cnt[id],'copro')} ${when} (remplacement de ${ab}).`,url:'./?go=today',tag:'plan-'+R.ds,urgent:R.ds===todayStr()}));
+   toast(`${plural(moves.length,'copro')} confiée${moves.length>1?'s':''} à ${ids.map(staffName).join(', ')||'ceux qui les avaient déjà'}`,4500)}
+  finally{if(S.rep)S.rep.busy=false}},
+ /* après une absence validée : proposer de répartir ses copros */
+ replaceOffer(a){try{if(!isPatron()||!a||a.status!=='valide')return;const t=todayStr();let d=a.from<t?t:a.from,n=0,first='';for(let i=0;i<30&&d<=a.to;i++){const k=todoOf(a.staff,d).length;if(k){n+=k;if(!first)first=d}d=todayStr(new Date(new Date(d+'T12:00').getTime()+864e5))}
+  if(!n)return;setTimeout(()=>{if(confirm(`${staffName(a.staff)} a ${plural(n,'copro')} prévue${n>1?'s':''} pendant cette absence. Les répartir entre les autres maintenant ?`))this.replace(a.staff,first)},300)}catch(e){}},
  /* planning préparé par le patron */
  planFor(){const tm=todayStr(new Date(Date.now()+864e5));sheet('<h2>Préparer un planning</h2><p>Choisis le jour puis la personne</p>',`<label class="field"><span>Jour</span><input id="pf_d" class="inp tnum" type="date" value="${tm}" min="${todayStr()}" onchange="App.planFor2(this.value)"></label><div id="pf_l">${this.planForList(tm)}</div>`)},
  planForList(ds){return `<div class="gt">Pour qui ?</div><div class="group">${staff().filter(s=>s.role!=='patron'||true).map(s=>{const ab=absentOn(s.id,ds),d=DB[dayKey(ds,s.id)];return `<button class="cell" onclick="App.planForGo('${s.id}',document.getElementById('pf_d').value)">${avatar(s,'s')}<span class="txt"><b>${esc(s.name)}</b><small>${ab?`${ABS[ab.type]} ce jour-là`:d&&d.items.length?plural(d.items.length,'copro')+' déjà prévue'+(d.items.length>1?'s':''):'Rien de prévu'}</small></span>${ab?'<span class="badge amber plain">Absent</span>':''}<span class="chev">${ic('right')}</span></button>`}).join('')}</div>`},
@@ -1093,10 +1143,10 @@ const App={
  needNew(){S.needUrg=false;S._need=stockItems().map(s=>s.name).slice(0,10);sheet(`<h2>Demander à ${esc(bossName())}</h2><p>Produit qui manque, matériel à remplacer…</p>`,`<label class="field"><span>De quoi as-tu besoin ?</span><input id="n_t" class="inp" maxlength="80" autocomplete="off" placeholder="Papier Sopalin, sacs poubelle, gants…"></label>${S._need.length?`<div class="chips" style="flex-wrap:wrap;overflow:visible;margin:10px 0 0;padding:0">${S._need.map((n,i)=>`<button class="chip" onclick="App.needPick(${i})">${esc(n)}</button>`).join('')}</div>`:''}<div class="field"><span>Urgence</span><div class="seg" id="n_u"><button class="on" onclick="App.needUrg(false,this)">Pas pressé</button><button onclick="App.needUrg(true,this)">Urgent</button></div></div><label class="field"><span>Précision (facultatif)</span><textarea id="n_n" class="inp" rows="2" placeholder="Il reste un seul rouleau, besoin avant jeudi"></textarea></label><button class="btn primary block" style="margin-top:18px" onclick="App.needSave()">${ic('check')}Envoyer à ${esc(bossName())}</button>`)},
  needPick(i){const t=$('#n_t');if(t)t.value=S._need[i]},
  needUrg(v,el){S.needUrg=v;document.querySelectorAll('#n_u button').forEach(b=>b.classList.remove('on'));el.classList.add('on')},
- needSave(){const t=$('#n_t').value.trim();if(!t)return toast('Écris ce dont tu as besoin');const note=$('#n_n').value.trim(),urgent=!!S.needUrg,id='n'+uid();put('n:'+id,{id,staff:me().id,text:t,note,urgent,ts:Date.now(),status:'demande'});if(conf().nReq!==false)pushNotify(`${me().name} demande : ${t}`,`${urgent?'Urgent':'Pas pressé'}${note?'. '+note:''}`,['shopping_cart'],urgent?4:3);this.stock();toast(`Demande envoyée à ${bossName()}`)},
- needSet(id,st){const n=DB['n:'+id];if(!n)return;put('n:'+id,{...n,status:st,by:me().id,doneAt:st==='fait'?Date.now():n.doneAt});toast(st==='fait'?'Demande réglée':'Marquée comme commandée');if($('#modal').innerHTML)this.stock(true)},
+ needSave(){const t=$('#n_t').value.trim();if(!t)return toast('Écris ce dont tu as besoin');const note=$('#n_n').value.trim(),urgent=!!S.needUrg,id='n'+uid();put('n:'+id,{id,staff:me().id,text:t,note,urgent,ts:Date.now(),status:'demande'});notify({to:[bossId()],cat:'req',title:`${me().name} demande : ${t}`,body:`${urgent?'Urgent':'Pas pressé'}${note?'. '+note:''}`,url:'./?go=stock',urgent,ntfy:{on:conf().nReq!==false,tags:['shopping_cart'],pr:urgent?4:3}});this.stock();toast(`Demande envoyée à ${bossName()}`)},
+ needSet(id,st){const n=DB['n:'+id];if(!n)return;put('n:'+id,{...n,status:st,by:me().id,doneAt:st==='fait'?Date.now():n.doneAt});toast(st==='fait'?'Demande réglée':'Marquée comme commandée');notify({to:[n.staff],cat:'req',title:st==='fait'?'Demande réglée':'Produit commandé',body:st==='fait'?`${n.text} : c'est réglé.`:`${n.text} : ${me().name} l'a commandé.`,url:'./?go=stock',tag:'need-'+id});if($('#modal').innerHTML)this.stock(true)},
  needDel(id){if(!confirm('Supprimer cette demande ?'))return;put('n:'+id,{_del:true});if($('#modal').innerHTML)this.stock(true)},
- stockAdj(id,d){const s=DB['st:'+id];if(!s)return;const q=Math.max(0,s.qty+d);if(q===s.qty)return;put('st:'+id,{...s,qty:q});if(s.qty>s.min&&q<=s.min)pushNotify(`Stock bas : ${s.name}`,`Il reste ${q} ${s.unit}. Signalé par ${me().name}.`,['package'],4);this.stock(true)},
+ stockAdj(id,d){const s=DB['st:'+id];if(!s)return;const q=Math.max(0,s.qty+d);if(q===s.qty)return;put('st:'+id,{...s,qty:q});if(s.qty>s.min&&q<=s.min)notify({to:[bossId()],cat:'req',title:`Stock bas : ${s.name}`,body:`Il reste ${q} ${s.unit}. Signalé par ${me().name}.`,url:'./?go=stock',tag:'stock-'+id,ntfy:{on:true,tags:['package'],pr:4}});this.stock(true)},
  stockEdit(id){const s=id?DB['st:'+id]:{name:'',unit:'pièces',qty:0,min:1};sheet(`<h2>${id?esc(s.name):'Nouveau produit'}</h2>`,`<label class="field"><span>Nom</span><input id="k_n" class="inp" value="${esc(s.name)}" placeholder="Produit vitres"></label><label class="field"><span>Unité</span><input id="k_u" class="inp" value="${esc(s.unit)}" placeholder="bidons, rouleaux, pièces"></label><div class="two"><label class="field"><span>Quantité</span><input id="k_q" class="inp tnum" type="number" min="0" value="${s.qty}"></label><label class="field"><span>Alerte sous</span><input id="k_m" class="inp tnum" type="number" min="0" value="${s.min}"></label></div><button class="btn primary block" style="margin-top:18px" onclick="App.stockSave('${id}')">Enregistrer</button>${id?`<button class="btn danger block" style="margin-top:10px" onclick="App.stockDel('${id}')">${ic('trash')}Supprimer ce produit</button>`:''}`)},
  stockSave(id){const n=$('#k_n').value.trim();if(!n)return toast('Le nom est obligatoire');const old=id?DB['st:'+id]:{};id=id||'p'+uid();put('st:'+id,{...old,id,name:n,unit:$('#k_u').value.trim()||'pièces',qty:Math.max(0,parseInt($('#k_q').value,10)||0),min:Math.max(0,parseInt($('#k_m').value,10)||0)});this.stock()},
  stockDel(id){if(!confirm('Supprimer ce produit du suivi ?'))return;put('st:'+id,{_del:true});this.stock()},
@@ -1104,8 +1154,8 @@ const App={
  leaves(keep){const P=isPatron(),m=me(),t=todayStr(),L=all('a:').filter(a=>P||a.staff===m.id),pend=L.filter(a=>a.status==='demande'),up=L.filter(a=>a.status!=='demande'&&a.to>=t).sort((a,b)=>a.from.localeCompare(b.from)),past=L.filter(a=>a.status!=='demande'&&a.to<t).sort((a,b)=>b.from.localeCompare(a.from)).slice(0,10);
   sheet('<h2>Congés et absences</h2><p>'+(P?"Toute l'équipe":'Tes demandes')+'</p>',`<button class="btn primary block" onclick="App.leaveNew()">${ic('plus')}${P?'Ajouter une absence':'Demander un congé'}</button>${pend.length?`<div class="gt">En attente</div><div class="group">${pend.map(leaveCell).join('')}</div>`:''}<div class="gt">À venir</div><div class="group">${up.length?up.map(leaveCell).join(''):'<p class="mut" style="padding:16px;margin:0">Aucune absence prévue.</p>'}</div>${past.length?`<div class="gt">Passées</div><div class="group">${past.map(leaveCell).join('')}</div>`:''}`,true,keep)},
  leaveNew(){const P=isPatron(),t=todayStr();S.leaveType='conges';sheet(`<h2>${P?'Ajouter une absence':'Demander un congé'}</h2>`,`${P?`<label class="field"><span>Personne</span><select id="l_s" class="inp">${staff().map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select></label>`:''}<div class="field"><span>Type</span><div class="seg" id="l_t">${Object.entries(ABS).map(([k,l])=>`<button class="${k==='conges'?'on':''}" onclick="S.leaveType='${k}';document.querySelectorAll('#l_t button').forEach(b=>b.classList.remove('on'));this.classList.add('on')">${l}</button>`).join('')}</div></div><div class="two"><label class="field"><span>Du</span><input id="l_f" class="inp tnum" type="date" value="${t}"></label><label class="field"><span>Au (inclus)</span><input id="l_e" class="inp tnum" type="date" value="${t}"></label></div><label class="field"><span>Commentaire (facultatif)</span><input id="l_n" class="inp" placeholder="Rendez-vous, vacances…"></label><button class="btn primary block" style="margin-top:18px" onclick="App.leaveSave()">${P?'Enregistrer':'Envoyer la demande'}</button>`)},
- leaveSave(){const P=isPatron(),f=$('#l_f').value,e=$('#l_e').value;if(!f||!e)return toast('Choisis les dates');if(e<f)return toast('La date de fin est avant la date de début');const sid=P?$('#l_s').value:me().id,id='a'+uid();put('a:'+id,{id,staff:sid,type:S.leaveType||'conges',from:f,to:e,note:$('#l_n').value.trim(),status:P?'valide':'demande',ts:Date.now()});if(!P)pushNotify(`Demande d'absence de ${me().name}`,`${ABS[S.leaveType||'conges']} du ${shortDate(f)} au ${shortDate(e)}. À valider dans l'appli.`,['palm_tree'],4);toast(P?'Absence enregistrée':'Demande envoyée au patron');this.leaves()},
- leaveSet(id,st){const a=DB['a:'+id];put('a:'+id,{...a,status:st,by:me().id});toast(st==='valide'?'Absence validée':'Demande refusée');if($('#modal').innerHTML)this.leaves(true)},
+ leaveSave(){const P=isPatron(),f=$('#l_f').value,e=$('#l_e').value;if(!f||!e)return toast('Choisis les dates');if(e<f)return toast('La date de fin est avant la date de début');const sid=P?$('#l_s').value:me().id,id='a'+uid();put('a:'+id,{id,staff:sid,type:S.leaveType||'conges',from:f,to:e,note:$('#l_n').value.trim(),status:P?'valide':'demande',ts:Date.now()});if(!P)notify({to:[bossId()],cat:'req',title:`Demande d'absence de ${me().name}`,body:`${dot(absTxt({type:S.leaveType||'conges',from:f,to:e}))} À valider dans l'appli.`,url:'./?go=team',urgent:true,ntfy:{on:true,tags:['palm_tree'],pr:4}});else if(sid!==me().id)notify({to:[sid],cat:'plan',title:'Absence enregistrée',body:`${me().name} a noté : ${dot(absTxt({type:S.leaveType||'conges',from:f,to:e}))}`,url:'./?go=leaves',tag:'abs-'+id});toast(P?'Absence enregistrée':'Demande envoyée au patron');this.leaves();if(P)this.replaceOffer(DB['a:'+id])},
+ leaveSet(id,st){const a=DB['a:'+id];if(!a)return;put('a:'+id,{...a,status:st,by:me().id});toast(st==='valide'?'Absence validée':'Demande refusée');notify({to:[a.staff],cat:'plan',title:st==='valide'?'Absence validée':'Demande refusée',body:dot(absTxt(a)),url:'./?go=leaves',tag:'abs-'+id});if($('#modal').innerHTML)this.leaves(true);if(st==='valide')this.replaceOffer({...a,status:'valide'})},
  leaveDel(id){if(!confirm('Supprimer cette absence ?'))return;put('a:'+id,{_del:true});if($('#modal').innerHTML)this.leaves(true)},
  /* rapport mensuel */
  monthReport(){const mo=S.histDate.slice(0,7);sheet('<h2>Rapport mensuel</h2><p>Un PDF propre à imprimer ou à envoyer au syndic</p>',`<label class="field"><span>Mois</span><input id="r_m" class="inp tnum" type="month" value="${mo}"></label><label class="field"><span>Contenu</span><select id="r_b" class="inp"><option value="">Toutes les copros (synthèse${isPatron()?' et équipe':''})</option>${buildings().map(b=>`<option value="${b.id}">${esc(b.label)}</option>`).join('')}</select></label><p class="mut xs" style="margin-top:10px">Pour un syndic, choisis une seule copro : le rapport liste chaque passage, les tâches faites et les problèmes signalés, sans les heures de l'équipe.</p><button class="btn primary block" style="margin-top:16px" onclick="App.printReport()">${ic('print')}Créer le PDF</button>`)},
@@ -1161,7 +1211,8 @@ const GUIDE_GO={
  report:['Rapport mensuel',()=>App.monthReport()],
  plan:['Préparer un planning',()=>App.planFor(),1],
  act:["Activité de l'équipe",()=>App.activity(),1],
- notif:['Notifications',()=>App.notifSetup(),1],
+ notif:['Notifications',()=>App.pushSetup()],
+ replace:['Remplacer une absence',()=>App.replace(),1],
  msg:["Message à l'équipe",()=>App.editMsg(),1],
  staff:["Équipe et mots de passe",()=>App.staffList(),1],
  hours:['Horaires et pause',()=>App.editHours(),1],
@@ -1275,6 +1326,17 @@ function guideData(){const B=esc(bossName());return [
  ['p',`Le chat demande que la base équipe soit connectée (voir « Synchronisation, lien d'installation et mise à jour »).`]
 ],go:['chat']},
 
+{id:'push',ico:'bell',tone:'amber',who:'all',t:'Notifications sur le téléphone',s:'Être prévenu même appli fermée',b:[
+ ['p',`Les notifications s'affichent sur l'écran de ton iPhone, même verrouillé et appli fermée : un message, un planning préparé ou modifié, une absence validée, la réponse à une demande de produit. ${B} reçoit celles des copros terminées, des fins de journée, des problèmes signalés et des demandes.`],
+ ['ol',[
+  `Ajoute l'appli à l'écran d'accueil : dans Safari, <b>Partager</b>, puis <b>Sur l'écran d'accueil</b>. Ouvre-la ensuite depuis son icône (iOS 16.4 ou plus récent).`,
+  `Va dans <b>Plus</b>, <b>Notifications</b>, touche <b>Activer les notifications</b> et accepte la demande de l'iPhone.`,
+  `Touche <b>Envoyer un test</b> : une notification arrive en quelques secondes.`]],
+ ['p',`Dans la même fenêtre, tu choisis ce qui te prévient (messages, planning, demandes…) et tu peux tout <b>Désactiver</b>. Ces réglages valent pour ce téléphone.`],
+ ['tip',`Sur un téléphone partagé, les notifications suivent le profil connecté : quand tu changes d'utilisateur, elles s'arrêtent pour l'ancien profil.`],
+ ['tip',`Pas de bouton <b>Activer</b> ? Si l'appli était déjà sur ton écran d'accueil avant cette fonction, supprime son icône puis ajoute-la de nouveau depuis Safari, et reconnecte-toi avec le lien d'installation de l'équipe. Les données restent dans la base équipe.`]
+],go:['notif']},
+
 {id:'stock',ico:'box',tone:'amber',who:'all',t:'Stock et demandes de produits',s:'Ce qu\'il reste, ce qu\'il faut racheter',b:[
  ['p',`<b>Plus</b>, puis <b>Stock de produits</b>. Toute l'équipe voit les mêmes quantités.`],
  ['ul',[
@@ -1290,6 +1352,7 @@ function guideData(){const B=esc(bossName());return [
   `<b>Employés</b> : <b>Plus</b>, <b>Congés et absences</b>, <b>Demander un congé</b>. Choisis le type (congés, maladie, absence), les dates (le dernier jour est inclus) et un commentaire. La demande part chez ${B} avec le statut <b>En attente</b>.`,
   `${B} <b>valide</b> ou <b>refuse</b> : le statut change dans ta liste.`,
   `<b>Patron</b> : peut aussi ajouter directement une absence pour quelqu'un. Elle est validée tout de suite.`,
+   `Quand une absence validée touche des copros déjà prévues, l'appli propose au patron de les <b>répartir entre les autres</b> (voir « Remplacer une absence »).`,
   `Une absence apparaît sur l'écran de la personne (« Tu es noté absent jusqu'au… »), dans l'onglet Équipe et dans la préparation de planning.`,
   `Tu peux supprimer ta demande tant qu'elle est en attente.`]]
 ],go:['leaves']},
@@ -1316,6 +1379,7 @@ function guideData(){const B=esc(bossName());return [
 {id:'team',ico:'users',tone:'',who:'boss',t:'Équipe : le tableau de bord',s:"Suivre tout le monde en direct",b:[
  ['ul',[
   `En haut : copros faites sur copros prévues aujourd'hui, personnes au travail, signalements ouverts. <b>Actualiser</b> recharge tout.`,
+   `<b>Absences à remplacer</b> : quand une personne absente a encore des copros prévues, une ligne apparaît sous le bouton <b>Préparer un planning</b>, avec <b>Remplacer</b> (voir « Remplacer une absence »).`,
   `<b>Avancement</b> : une ligne par personne, en direct (« Chez Les Airelles depuis 9h12 », « A fini … à 11h05 », « Journée terminée à 15h40 », « Planning prêt, pas commencé »), avec les petits points d'avancement. Touche une personne pour voir sa journée heure par heure.`,
   `Plus bas : <b>Plannings préparés</b>, <b>Demandes d'absence</b> (à valider ou refuser), <b>Demandes de produits</b>, <b>Stock à racheter</b>, <b>Signalements à traiter</b>, <b>Copros en retard</b>, <b>Heures cette semaine</b> et <b>Qualité ce mois-ci</b> (moyenne des étoiles).`]]
 ],go:['team']},
@@ -1330,6 +1394,17 @@ function guideData(){const B=esc(bossName());return [
  ['tip',`Les pastilles <b>Prévue par</b> évitent de donner la même copro à deux personnes le même jour.`]
 ],go:['plan']},
 
+{id:'replace',ico:'repeat',tone:'amber',who:'boss',t:'Remplacer une absence',s:"Répartir les copros d'un absent entre les autres",b:[
+ ['p',`Quand quelqu'un est absent (maladie, congé, imprévu), ses copros ne sont pas perdues : tu les confies aux autres en quelques touches.`],
+ ['ol',[
+  `Onglet <b>Équipe</b> : la section <b>Absences à remplacer</b> liste les absents qui ont encore des copros prévues dans les 14 prochains jours. Touche <b>Remplacer</b>. Sinon : <b>Plus</b>, <b>Remplacer une absence</b>, choisis le jour puis la personne absente.`,
+  `L'appli propose une répartition : charge équilibrée entre les personnes présentes, copros proches regroupées. Pour chaque copro, tu peux changer la personne avec le menu à droite.`,
+  `Sous « Après la répartition », tu vois le temps de travail de chacun. Un badge rouge <b>Trop chargé</b> signale une journée trop longue.`,
+  `Touche <b>Confier ces copros</b> : elles quittent le planning de l'absent et s'ajoutent à celui de chaque remplaçant, au meilleur endroit du trajet, avec la consigne « Remplace … ». Chacun reçoit une notification.`]],
+ ['p',`Quand tu valides une demande d'absence, ou que tu en ajoutes une, l'appli te propose tout de suite de répartir les copros déjà prévues.`],
+ ['tip',`Seules les copros « à faire » bougent : celles déjà terminées ou en cours restent chez la personne. Une personne absente ce jour-là ne reçoit rien.`]
+],go:['replace']},
+
 {id:'rate',ico:'star',tone:'amber',who:'boss',t:'Noter les passages',s:'Étoiles et remarques pour les employés',b:[
  ['p',`Dans l'Historique (ou sur la fiche d'une copro), touche <b>Noter</b> à côté d'un passage : de 1 à 5 étoiles et une remarque facultative pour l'employé. Il voit sa note et ta remarque. Touche les étoiles pour les modifier, <b>Retirer</b> pour effacer.`],
  ['p',`La moyenne de chaque employé apparaît dans l'onglet Équipe (<b>Qualité ce mois-ci</b>) et dans le rapport mensuel.`]
@@ -1339,10 +1414,10 @@ function guideData(){const B=esc(bossName());return [
  ['ul',[
   `<b>La cloche</b> en haut liste les 7 derniers jours : journée commencée ou terminée, copro terminée (avec le commentaire), problème signalé, demande d'absence, demande de produit. Un chiffre rouge compte les nouveautés. Touche une ligne pour ouvrir la copro ou le stock.`,
   `Quand l'appli est ouverte, une bannière apparaît aussi à chaque événement.`]],
- ['p',`<b>Alertes sur ton téléphone</b>, même appli fermée :`],
+ ['p',`<b>Alertes sur ton téléphone</b>, même appli fermée : active-les dans <b>Plus</b>, <b>Notifications</b> (voir « Notifications sur le téléphone »). <b>Secours avec ntfy</b> (facultatif) : l'application gratuite <b>ntfy</b> peut aussi te prévenir, mais seulement si aucun téléphone n'est inscrit aux notifications. Pour la régler :`],
  ['ol',[
   `Installe l'application gratuite <b>ntfy</b> depuis l'App Store.`,
-  `Dans Cap-Cer Net : <b>Plus</b>, <b>Notifications sur mon téléphone</b>, puis copie ton canal privé.`,
+  `Dans Cap-Cer Net : <b>Plus</b>, <b>Notifications</b>, tout en bas <b>Alertes avec l'appli ntfy</b>, puis copie ton canal privé.`,
   `Dans ntfy, appuie sur <b>+</b> et colle le canal. Reviens et touche <b>Envoyer un test</b>.`]],
  ['p',`Tu choisis ce qui te prévient : copro terminée, problème signalé, fin de journée d'un employé, demande de produit, message dans le chat. Les alertes de stock bas et de demande d'absence arrivent aussi.`],
  ['tip',`Garde ton canal pour toi : toute personne qui le connaît peut lire les alertes.`]
@@ -1360,7 +1435,8 @@ function guideData(){const B=esc(bossName());return [
  ['ul',[
   `<b>Changer d'utilisateur</b> : revient à l'écran de choix du profil.`,
   `<b>Application GPS</b> : Google Maps, Waze ou Plans. Tous les boutons <b>Itinéraire</b> l'utilisent.`,
-  `<b>Apparence</b> : Automatique (suit ton téléphone), Clair ou Sombre. Le choix est gardé sur ce téléphone. Le mode sombre repose les yeux le soir ; la carte s'assombrit aussi.`]]
+  `<b>Apparence</b> : Automatique (suit ton téléphone), Clair ou Sombre. Le choix est gardé sur ce téléphone. Le mode sombre repose les yeux le soir ; la carte s'assombrit aussi.`,
+   `<b>Notifications</b> : active les alertes sur l'écran de ton téléphone (voir « Notifications sur le téléphone »).`]]
 ],go:['gps','theme']},
 
 {id:'sync',ico:'cloud',tone:'green',who:'all',t:"Synchronisation, lien d'installation et mise à jour",s:'Partager les données et ajouter quelqu\'un',b:[
@@ -1373,7 +1449,7 @@ function guideData(){const B=esc(bossName());return [
   `La personne ouvre le lien : l'appli se connecte toute seule et lui propose de choisir son profil.`]],
  ['tip',`Sur iPhone, l'appli ajoutée à l'écran d'accueil ne partage pas ses données avec Safari. Si la personne l'a déjà installée : ouvrir l'appli, toucher <b>J'ai reçu un lien d'installation</b> sur l'écran de connexion, puis coller le lien.`],
  ['tip',`Le lien contient la clé de l'équipe : ne le publie nulle part.`],
- ['p',`<b>Ajouter l'appli à l'écran d'accueil</b> : dans Safari, touche Partager puis <b>Sur l'écran d'accueil</b>.`],
+ ['p',`<b>Ajouter l'appli à l'écran d'accueil</b> : dans Safari, touche Partager puis <b>Sur l'écran d'accueil</b>. C'est aussi nécessaire pour recevoir les notifications.`],
  ['p',`<b>Mise à jour</b> : l'appli cherche toute seule une nouvelle version au démarrage. Tu peux la forcer avec <b>Plus</b>, <b>Rechercher une mise à jour</b> (la version en cours est affichée à côté).`]
 ],go:['sync']},
 
@@ -1397,7 +1473,9 @@ function guideData(){const B=esc(bossName());return [
   [`L'appli ne trouve pas ma position.`,`Autorise la localisation pour Safari ou pour l'appli dans les réglages de l'iPhone, puis réessaie.`],
   [`J'ai envoyé un message par erreur.`,`Touche la bulle puis <b>Supprimer</b> : il disparaît pour tout le monde.`],
   [`L'appli n'est pas à la dernière version.`,`<b>Plus</b>, <b>Rechercher une mise à jour</b>.`],
-  [`Je ne reçois pas les alertes sur mon téléphone (patron).`,`Dans <b>Plus</b>, <b>Notifications</b>, touche <b>Envoyer un test</b>. Dans ntfy, vérifie que tu es abonné au même canal.`],
+  [`Je ne reçois pas les notifications.`,`Ouvre <b>Plus</b>, <b>Notifications</b> : l'état est écrit en haut. Il faut avoir ajouté l'appli à l'écran d'accueil (iOS 16.4 ou plus), touché <b>Activer</b> et accepté la demande de l'iPhone. Touche <b>Envoyer un test</b> pour vérifier. Si tu avais refusé : Réglages de l'iPhone, Notifications, Cap-Cer Net.`],
+   [`Je n'ai pas le bouton Activer dans Notifications.`,`L'appli a sans doute été ajoutée à l'écran d'accueil avant cette fonction. Supprime son icône, ajoute-la de nouveau depuis Safari (Partager, <b>Sur l'écran d'accueil</b>), puis reconnecte-toi avec le lien d'installation de l'équipe. Les données restent dans la base équipe.`],
+   [`Un employé est absent : que deviennent ses copros ?`,`${B} les répartit entre les autres : <b>Équipe</b>, section <b>Absences à remplacer</b>, ou <b>Plus</b>, <b>Remplacer une absence</b>.`],
   [`Je veux changer le prénom ou la couleur de quelqu'un.`,`${B} : <b>Plus</b>, <b>Équipe</b>, touche la personne.`]]]
 ]}
 ].map(s=>({...s,txt:normG([s.t,s.s,...s.b.map(b=>JSON.stringify(b[1]))].join(' ').replace(/<[^>]+>/g,' '))}))}
@@ -1428,10 +1506,108 @@ const Guide={
  go(k){const a=GUIDE_GO[k];if(!a||!me())return;this.close();setTimeout(a[1],60)}
 };
 
+/* ================= Notifications sur le téléphone (Web Push) =================
+   Le téléphone s'abonne auprès de la fonction « notify » (Supabase). Ensuite, chaque événement de l'appli
+   lui demande d'envoyer l'alerte aux bonnes personnes, même appli fermée.
+   Secours : si aucun téléphone n'est inscrit, l'alerte part par ntfy (si le patron l'a réglé). */
+const PUSH_CATS={
+ emp:[['chat','Messages',"Quand quelqu'un t'écrit"],['plan','Mon planning et mes absences','Planning préparé ou modifié, absence validée'],['req','Réponses à mes demandes','Produit commandé ou réglé']],
+ boss:[['chat','Messages',"Quand quelqu'un t'écrit"],['done','Copros et fins de journée',"Chaque copro terminée, fin de journée d'un employé"],['rep','Problèmes signalés','Quand un employé signale un souci'],['req','Demandes et stock','Produits, absences, stock bas']]
+};
+const b64u=b=>{let s='';new Uint8Array(b).forEach(x=>s+=String.fromCharCode(x));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const unb64u=t=>{t=String(t).replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';const r=atob(t),a=new Uint8Array(r.length);for(let i=0;i<r.length;i++)a[i]=r.charCodeAt(i);return a};
+const absTxt=a=>`${ABS[a.type]||'Absence'} ${a.from===a.to?'le '+shortDate(a.from).toLowerCase():'du '+shortDate(a.from).toLowerCase()+' au '+shortDate(a.to).toLowerCase()}`;
+const dot=s=>/[.!?]$/.test(s)?s:s+'.';
+const Push={
+ FN(){return String(cfg.url).replace(/\/+$/,'')+'/functions/v1/notify'},
+ dev(){let d=ls.get('ccn_dev',null);if(!d||!/^[\w-]{6,64}$/.test(d)){d='d'+uid();ls.set('ccn_dev',d)}return d},
+ standalone(){try{return navigator.standalone===true||matchMedia('(display-mode: standalone)').matches}catch(e){return false}},
+ ios(){return /iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)},
+ supported(){return 'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window&&/^https?:$/.test(location.protocol)},
+ map(){return ls.get('ccn_pushon',{})||{}},
+ prefs(){return ls.get('ccn_pp',{})||{}},
+ isOn(){const m=me();return !!(m&&this.supported()&&this.map()[m.id]&&Notification.permission==='granted')},
+ state(){if(!Sync.on())return 'nosync';if(!this.supported())return this.ios()&&!this.standalone()?'install':'unsupported';if(Notification.permission==='denied')return 'denied';return this.isOn()?'on':'off'},
+ line(){const n=ls.get('ccn_pushseen',0)?'':'<b style="display:inline;font-size:inherit;color:var(--amber)">Nouveau</b> · ';return n+({on:'Activées sur ce téléphone',off:'Être prévenu même appli fermée',install:"À activer : ajoute d'abord l'appli à l'écran d'accueil",denied:"Bloquées dans les réglages de l'iPhone",nosync:'Demande la base équipe connectée',unsupported:"Pas disponible sur ce navigateur"}[this.state()]||'')},
+ async api(b,ms=9000){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),ms);try{const r=await fetch(this.FN(),{method:'POST',headers:Sync.headers(),body:JSON.stringify(b),signal:ctl.signal});let d=null;try{d=await r.json()}catch(e){}return {ok:r.ok,status:r.status,data:d}}finally{clearTimeout(to)}},
+ async key(){if(this._pub)return this._pub;const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),9000);try{const r=await fetch(this.FN(),{signal:ctl.signal});if(!r.ok)throw new Error('clé '+r.status);const d=await r.json();if(!d.pub)throw new Error('clé absente');return this._pub=d.pub}finally{clearTimeout(to)}},
+ differs(s,pub){try{const k=s.options&&s.options.applicationServerKey;return !!k&&b64u(k)!==pub}catch(e){return false}},
+ async sub(create){const reg=await navigator.serviceWorker.ready;let s=await reg.pushManager.getSubscription();if(!create)return s;const pub=await this.key();if(s&&this.differs(s,pub)){try{await s.unsubscribe()}catch(e){}s=null}if(!s)s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:unb64u(pub)});return s},
+ async register(s){const m=me();if(!m||!s)return null;const r=await this.api({action:'subscribe',device:this.dev(),staff:m.id,sub:s.toJSON(),prefs:this.prefs(),ua:navigator.userAgent.slice(0,120)});if(r.ok)ls.set('ccn_pushat',Date.now());return r},
+ async sync(force){try{const m=me();if(!m||!Sync.on()||!this.supported()||Notification.permission!=='granted'||!this.map()[m.id])return;if(!force&&Date.now()-ls.get('ccn_pushat',0)<3*36e5)return;const s=await this.sub(true);await this.register(s)}catch(e){}},
+ async enable(){const m=me();if(!m||this.state()==='on')return;let perm;try{perm=await Notification.requestPermission()}catch(e){perm=Notification.permission}
+  if(perm!=='granted'){toast(perm==='denied'?"Notifications refusées. Autorise-les dans les réglages de l'iPhone":"Autorisation non donnée",4500,'alert');return this.redraw()}
+  toast('Activation…',8000,'bell');
+  try{const s=await this.sub(true),r=await this.register(s);if(!r||!r.ok)throw new Error(r&&r.data&&r.data.error||'serveur '+(r&&r.status));const mp=this.map();mp[m.id]=1;ls.set('ccn_pushon',mp);toast('Notifications activées',3000)}
+  catch(e){toast('Activation impossible : '+String(e.message||e).slice(0,120),6000,'alert')}
+  this.redraw()},
+ async disable(){const m=me();if(!m)return;try{await this.api({action:'unsubscribe',device:this.dev()})}catch(e){}const mp=this.map();delete mp[m.id];ls.set('ccn_pushon',mp);try{if(!Object.keys(mp).length&&this.supported()){const s=await this.sub(false);if(s)await s.unsubscribe()}}catch(e){}toast('Notifications désactivées sur ce téléphone',3000);this.redraw()},
+ unlink(){try{if(Sync.on()&&this.map()[(me()||{}).id])this.api({action:'unsubscribe',device:this.dev()}).catch(()=>{})}catch(e){}},
+ async test(){const m=me();if(!m)return;toast('Envoi du test…',4000,'bell');try{const r=await this.api({action:'send',to:[m.id],cat:'test',title:'Cap-Cer Net',body:'Les notifications fonctionnent sur ce téléphone.'}),d=r.data||{};if(r.ok&&d.sent>0)toast('Test envoyé, il arrive dans quelques secondes',4000);else if(r.ok&&d.devices>0)toast("Le service de notifications n'a pas accepté le message, réessaie dans une minute",6000,'alert');else if(r.ok)toast("Ce téléphone n'est pas inscrit : touche Activer",5000,'alert');else toast('Envoi impossible ('+r.status+')',5000,'alert')}catch(e){toast('Pas de réseau, réessaie',4000,'alert')}},
+ pref(k,on){const p=this.prefs();if(on)delete p[k];else p[k]=false;ls.set('ccn_pp',p);if(this.isOn()){clearTimeout(this._pt);this._pt=setTimeout(()=>this.sync(true),600)}},
+ redraw(){if($('#pushSheet'))App.pushSetup(true);S.dirty=true},
+ body(){const st=this.state(),P=isPatron(),cats=P?PUSH_CATS.boss:PUSH_CATS.emp,pf=this.prefs();
+  const tg=([k,l,s])=>`<label class="cell" style="cursor:pointer"><span class="txt"><b>${l}</b><small>${s}</small></span><input type="checkbox" style="width:22px;height:22px;accent-color:var(--lake)" ${pf[k]===false?'':'checked'} onchange="Push.pref('${k}',this.checked)"></label>`;
+  let h;
+  if(st==='on')h=`<div class="group">${cell({ico:'checkc',tone:'green',t:'Activées sur ce téléphone',s:"Les alertes arrivent même écran verrouillé"})}</div><div class="gt">M'avertir pour</div><div class="group">${cats.map(tg).join('')}</div><div class="btnrow" style="margin-top:14px"><button class="btn" onclick="Push.test()">${ic('bell')}Envoyer un test</button><button class="btn danger" onclick="Push.disable()">Désactiver</button></div>`;
+  else if(st==='off')h=`<div class="notice">${ic('bell')}<div><b>Reste prévenu sans ouvrir l'appli</b><p>Un message, un planning prêt, une absence validée : l'alerte arrive sur ton écran, même verrouillé.</p></div></div><button class="btn primary block" style="margin-top:14px" onclick="Push.enable()">${ic('bell')}Activer les notifications</button>`;
+  else if(st==='install')h=`<div class="notice">${ic('phone')}<div><b>Ajoute d'abord l'appli à l'écran d'accueil</b><p>Sur iPhone, les notifications ne marchent que depuis l'icône de l'appli.</p></div></div><ol class="steps" style="margin-top:14px"><li>Dans Safari, touche <b>Partager</b> (le carré avec une flèche).</li><li>Choisis <b>Sur l'écran d'accueil</b>, puis <b>Ajouter</b>.</li><li>Ouvre <b>Cap-Cer Net</b> depuis son icône, puis reviens ici : <b>Plus</b>, <b>Notifications</b>.</li></ol><p class="mut xs">Il faut iOS 16.4 ou plus récent.</p>`;
+  else if(st==='denied')h=`<div class="notice">${ic('alert')}<div><b>Les notifications sont bloquées</b><p>Ouvre les <b>Réglages</b> de l'iPhone, puis <b>Notifications</b>, <b>Cap-Cer Net</b>, et touche <b>Autoriser les notifications</b>. Reviens ensuite ici.</p></div></div>`;
+  else if(st==='nosync')h=`<div class="notice">${ic('cloud')}<div><b>La base équipe n'est pas connectée</b><p>Les notifications passent par la base commune. Connecte-la dans <b>Plus</b>, <b>Synchronisation</b>.</p></div></div>`;
+  else h=`<div class="notice">${ic('alert')}<div><b>Pas disponible ici</b><p>Ce navigateur ne gère pas les notifications. Sur iPhone, ouvre l'appli ajoutée à l'écran d'accueil (iOS 16.4 ou plus).</p></div></div>`;
+  if(P)h+=`<div class="gt">Avancé</div><div class="group">${cell({ico:'bell',tone:'grey',t:"Alertes avec l'appli ntfy",s:conf().ntfy?'Canal ntfy réglé, utilisé en secours':'Facultatif, en secours',on:'App.notifSetup()',chev:1})}</div>`;
+  return `<div id="pushSheet">${h}</div>`}
+};
+
+/* envoi d'une alerte à des collègues (jamais à soi-même) ; secours ntfy si aucun téléphone n'est inscrit */
+function notify(o){try{const m=me(),to=[...new Set((o.to||[]).filter(id=>id&&(!m||id!==m.id)))],nt=o.ntfy&&o.ntfy.on!==false&&conf().ntfy?{title:o.ntfy.title||o.title,tags:o.ntfy.tags||[],pr:o.ntfy.pr||3}:null;
+ if(!Sync.on()){if(nt)pushNotify(nt.title,o.body,nt.tags,nt.pr);return}
+ if(!to.length)return;
+ const q=ls.get('ccn_pushq',[]);q.push({id:uid(),ts:Date.now(),to,cat:o.cat,title:o.title,body:o.body,url:o.url||'./',tag:o.tag||null,urgent:!!o.urgent,nt});ls.set('ccn_pushq',q.slice(-40));flushPush()}catch(e){}}
+let sendingP=false;
+async function flushPush(){if(sendingP||!Sync.on())return;sendingP=true;
+ try{if(Object.keys(pending).length){try{await flush()}catch(e){}}  /* le planning ou le message part avant l'alerte */
+  for(let n=0;n<40;n++){const j=ls.get('ccn_pushq',[])[0];if(!j)break;
+   const done=()=>ls.set('ccn_pushq',ls.get('ccn_pushq',[]).filter(x=>x.id!==j.id));
+   if(Date.now()-j.ts>6*36e5){done();continue}
+   let r;try{r=await Push.api({action:'send',to:j.to,cat:j.cat,title:j.title,body:j.body,url:j.url,tag:j.tag||undefined,urgent:j.urgent||undefined})}catch(e){break}
+   if(r.status>=500||r.status===429)break;
+   const sent=r.ok&&r.data?r.data.sent||0:0;
+   if(!sent&&j.nt)pushNotify(j.nt.title,j.body,j.nt.tags,j.nt.pr);
+   done()}}catch(e){}
+ sendingP=false}
+
+/* ---- remplacer une absence : outils de répartition ---- */
+const dayClosed=(sid,ds)=>{const d=DB[dayKey(ds,sid)];return !!d&&!d._del&&d.status==='closed'};
+const todoOf=(sid,ds)=>{const d=DB[dayKey(ds,sid)];return d&&!d._del?d.items.filter(i=>i.status==='todo'&&getB(i.b)):[]};
+function absToCover(){const t=todayStr(),lim=todayStr(new Date(Date.now()+14*864e5)),out=[];for(const d of all('d:')){if(d.date<t||d.date>lim)continue;const n=todoOf(d.staff,d.date).length;if(!n)continue;const ab=absentOn(d.staff,d.date);if(ab)out.push({sid:d.staff,date:d.date,n,ab})}return out.sort((a,b)=>a.date.localeCompare(b.date)||staffName(a.sid).localeCompare(staffName(b.sid),'fr'))}
+function coverBlock(){if(!isPatron())return '';const L=absToCover();if(!L.length)return '';return `<div class="gt"><span>Absences à remplacer</span><span>${L.length}</span></div><div class="group">${L.map(x=>cell({ico:'repeat',tone:'amber',t:esc(staffName(x.sid)),s:`${ABS[x.ab.type]} ${x.date===todayStr()?"aujourd'hui":shortDate(x.date).toLowerCase()}, ${plural(x.n,'copro')} à répartir`,v:'<span class="badge amber plain">Remplacer</span>',on:`App.replace('${x.sid}','${x.date}')`,chev:1})).join('')}</div>`}
+/* où ranger une copro dans une liste déjà ordonnée : là où le détour est le plus court */
+function bestPos(ids,bid){const b=getB(bid);if(!b)return ids.length;const pts=ids.map(getB);
+ if(b.lat==null){let at=-1;pts.forEach((o,i)=>{if(o&&o.sector===b.sector)at=i});return at<0?ids.length:at+1}
+ if(!pts.some(o=>o&&o.lat!=null))return ids.length;
+ let best=ids.length,bd=Infinity;
+ for(let p=0;p<=ids.length;p++){const a=p>0?pts[p-1]:null,c=p<ids.length?pts[p]:null,A=a&&a.lat!=null?a:null,C=c&&c.lat!=null?c:null;let add;
+  if(A&&C)add=km(A,b)+km(b,C)-km(A,C);else if(A)add=km(A,b);else if(C)add=km(b,C);else add=1e6;
+  if(add<bd-1e-9){bd=add;best=p}}
+ return best}
+/* répartition automatique : charge équilibrée, en gardant ensemble les copros proches */
+function autoSplit(items,pool,ds){const c=conf(),cost=bid=>((getB(bid)||{}).duration||c.duration)+c.travel,sim=new Map(pool.map(id=>{const d=DB[dayKey(ds,id)],act=d?d.items.filter(i=>i.status==='todo'||i.status==='doing'):[];return [id,{todo:act.filter(i=>i.status==='todo').map(i=>i.b),load:act.reduce((n,i)=>n+cost(i.b),0)}]})),out={};
+ for(const it of items){const b=getB(it.b);let best=pool[0],bc=Infinity;
+  for(const id of pool){const r=sim.get(id);let near=2;if(b&&b.lat!=null){let m=Infinity;r.todo.forEach(x=>{const o=getB(x);if(o&&o.lat!=null)m=Math.min(m,km(b,o))});near=m<Infinity?m:3}
+   const v=r.load+near*4;if(v<bc){bc=v;best=id}}
+  out[it.b]=best;const r=sim.get(best);r.todo.push(it.b);r.load+=cost(it.b)}
+ return out}
+
+/* ---- liens profonds (clic sur une notification) ---- */
+function deepGo(raw){try{const g=new URL(raw||location.href,location.href).searchParams.get('go');if(g&&/^[\w:.-]{1,80}$/.test(g)){S.go=g;return true}}catch(e){}return false}
+function runGo(){if(S.go&&me()){const g=S.go;S.go=null;setTimeout(()=>App.go(g),50)}}
+function swMessages(){try{if(!('serviceWorker' in navigator))return;navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};if(d.type==='go'){if(deepGo(d.url))runGo()}else if(d.type==='resub')Push.sync(true)})}catch(e){}}
+
 /* ================= Démarrage ================= */
 function parseSetupHash(){const m=location.hash.match(/setup=([^&]+)/);if(!m)return;try{const c=JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1])))));if(c.url&&c.key&&c.team){const same=Sync.on()&&cfg.url===c.url&&cfg.key===c.key&&cfg.team===c.team;if(!same){cfg=c;ls.set('ccn_cfg',cfg);DB={};pending={};lastSync=null;ls.set('ccn_last',null);ls.set('ccn_pending',{});saveCache()}ls.set('ccn_me',null);S.bootMsg="Appli connectée, choisis ton profil"}}catch(e){}history.replaceState(null,'',location.pathname+location.search)}
 function touchIcon(){try{const c=document.createElement('canvas');c.width=c.height=180;const x=c.getContext('2d');if(!x)return;x.fillStyle='#1F5F8B';x.fillRect(0,0,180,180);const k=180/48;x.fillStyle='#fff';x.beginPath();[[5,37],[18.5,17],[26,27.5],[31.5,20],[43,37]].forEach(([a,b],i)=>i?x.lineTo(a*k,b*k):x.moveTo(a*k,b*k));x.closePath();x.fill();x.strokeStyle='#2E7D5B';x.lineWidth=3.4*k;x.lineCap='round';x.lineJoin='round';x.beginPath();x.moveTo(14.5*k,30.5*k);x.lineTo(18.7*k,34.7*k);x.lineTo(28*k,24.7*k);x.stroke();const l=document.createElement('link');l.rel='apple-touch-icon';l.href=c.toDataURL('image/png');document.head.appendChild(l)}catch(e){}}
-const APP_VERSION='3.9.0';
+const APP_VERSION='3.10.0';
 /* Version 3.5 : sur les anciennes données, le profil « Patron » devient « Simon » avec son mot de passe */
 function migrateBoss(){const s=DB['s:patron'];if(!s||s._del||s.role!=='patron'||s.name!=='Patron'||s.pin)return;putMany([['s:patron',{...s,name:'Simon',pin:'12345'}]],true)}
 const SPLASH_T0=Date.now();
@@ -1446,18 +1622,19 @@ async function boot(){applyTheme();try{const mq=matchMedia('(prefers-color-schem
  if(!Sync.on()&&!Object.keys(DB).some(k=>k.startsWith('b:')))putMany(seedRows(),true);
  if(!Sync.on()&&Object.keys(DB).some(k=>k.startsWith('b:'))&&!Object.keys(DB).some(k=>k.startsWith('st:')))putMany(seedRows().filter(([k])=>k.startsWith('st:')),true);
  if(!Sync.on())migrateBoss();
- render();upd.then(u=>{if(!u)setSplash(Sync.on()?'Synchronisation des données…':'Chargement…')});hideSplash(upd);registerSW();if(S.bootMsg)toast(S.bootMsg,3500);
+ render();upd.then(u=>{if(!u)setSplash(Sync.on()?'Synchronisation des données…':'Chargement…')});hideSplash(upd);registerSW();swMessages();if(deepGo())history.replaceState(null,'',location.pathname);runGo();if(S.bootMsg)toast(S.bootMsg,3500);
  if(ls.get('ccn_updated',null)===APP_VERSION){ls.set('ccn_updated',null);setTimeout(()=>toast('Appli mise à jour, version '+APP_VERSION,3500),1900)}
  if(/[?&]v=/.test(location.search))history.replaceState(null,'',location.pathname);
  if(Sync.on()){await flush();const n=await pull(!lastSync);if(n>=0&&!Object.keys(DB).some(k=>k.startsWith('b:')))putMany(seedRows(),true);else if(n>=0&&!Object.keys(DB).some(k=>k.startsWith('st:')))putMany(seedRows().filter(([k])=>k.startsWith('st:')),true);if(n>=0)migrateBoss();render()}
- setInterval(async()=>{sendNotifs();if(Sync.on()&&!document.hidden){await flush();await pull(false)}},15000);watchEvents();watchChat();
+ Push.sync();flushPush();
+ setInterval(async()=>{sendNotifs();flushPush();if(Sync.on()&&!document.hidden){await flush();await pull(false)}},15000);watchEvents();watchChat();
  setInterval(()=>{if(S.tab==='today'||S.tab==='team')softRender()},60000);
  setInterval(()=>Chat.beat(),25000);setTimeout(()=>Chat.beat(),2500);
  if(window.visualViewport){visualViewport.addEventListener('resize',()=>Chat.fit());visualViewport.addEventListener('scroll',()=>Chat.fit())}
  window.addEventListener('resize',()=>Chat.fit());
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.chat){if(S.chat.conv)Chat.back();else Chat.close()}});
- document.addEventListener('visibilitychange',()=>{if(document.hidden){Chat.typingOff();return}Chat.beat();if(Sync.on()){flush();pull(false)}if(Date.now()-lastUpdCheck>20*60000&&!$('#modal').innerHTML)checkUpdate()});
- window.addEventListener('online',()=>{if(Sync.on()){flush();pull(false)}});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){Chat.typingOff();return}Chat.beat();flushPush();Push.sync();if(Sync.on()){flush();pull(false)}if(Date.now()-lastUpdCheck>20*60000&&!$('#modal').innerHTML)checkUpdate()});
+ window.addEventListener('online',()=>{flushPush();Push.sync();if(Sync.on()){flush();pull(false)}});
  window.addEventListener('scroll',()=>{const t=$('#top');if(t)t.classList.toggle('scrolled',window.scrollY>4)},{passive:true});
  document.addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;if(S.dirty&&!$('#modal').innerHTML&&!S.selOpen&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))&&!(S.tab==='copros'&&S.bView==='map')){S.dirty=false;render()}},300))}
 boot();
