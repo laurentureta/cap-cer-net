@@ -13,8 +13,7 @@
 <title>Cap-Cer Net</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" media="print" onload="this.media='all'">
 <style>
 :root{
  --bg:#F5F7F9;--paper:#FFFFFF;--ink:#1B2B3A;--mut:#5B6B7B;--faint:#8A98A6;--line:#E2E7EC;
@@ -44,6 +43,8 @@ svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .mark{width:32px;height:32px;flex:none;display:block}
 .wm{font-weight:800;font-size:18px;letter-spacing:-.015em;font-stretch:92%}.wm span{font-weight:500}
 .iconbtn{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--paper);display:grid;place-items:center;position:relative;cursor:pointer;color:var(--ink)}
+.iconbtn::after{content:"";position:absolute;top:-3px;right:-3px;bottom:-3px;left:-3px}
+.avbtn{position:relative}.avbtn::after{content:"";position:absolute;top:-7px;right:-7px;bottom:-7px;left:-7px}
 .iconbtn .dot{position:absolute;top:7px;right:7px;width:8px;height:8px;border-radius:50%;border:2px solid var(--paper)}
 .iconbtn .count{position:absolute;top:-5px;right:-5px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:var(--red-s);color:#fff;font-size:11.5px;font-weight:700;display:grid;place-items:center;border:2px solid var(--bg)}
 .avbtn{border:0;background:none;padding:0;cursor:pointer}
@@ -408,7 +409,6 @@ details>summary{list-style:none;cursor:pointer}details>summary::-webkit-details-
 <div id="guide"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="print"></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 'use strict';
 /* ================= Icônes ================= */
@@ -558,7 +558,7 @@ function pull(full){if(pulling&&!full)return pulling;const run=()=>pullNow(full)
 async function pullNow(full){if(!Sync.on())return -1;try{const rows=await Sync.fetchSince(full?null:lastSync);let ch=false,ec=false;for(const r of rows){if(isEph(r.k)){if(ephNote(r.k,r.v,r.updated_at))ec=true}else if(!(r.k in pending)&&JSON.stringify(DB[r.k])!==JSON.stringify(r.v)){DB[r.k]=r.v;ch=true}if(!lastSync||r.updated_at>lastSync)lastSync=r.updated_at}ls.set('ccn_last',lastSync);if(ch){saveCache();softRender();watchEvents();watchChat()}if(ch||ec)Chat.sync();setSync('ok');return rows.length}catch(e){setSync('offline',e.message);return -1}}
 function setSync(st,msg){const ch=S.sync!==st;S.sync=st;S.syncMsg=msg||'';if(ch){const el=$('#syncBtn');if(el)el.outerHTML=syncBtn()}}
 async function getPhoto(k){if(k in PH)return PH[k];let v=null;if(Sync.on()){try{v=await Sync.getOne(k)}catch(e){return null}}else v=ls.get('ccn_'+k,null);PH[k]=v;return v}
-async function savePhoto(k,data){PH[k]=data;if(Sync.on()){pending[k]=data;ls.set('ccn_pending',pending);await flush()}else if(!ls.set('ccn_'+k,data))toast('Mémoire pleine : active la synchronisation pour les photos',4000)}
+async function savePhoto(k,data){PH[k]=data;if(Sync.on()){pending[k]=data;ls.set('ccn_pending',pending);await flush();return true}if(!ls.set('ccn_'+k,data)){toast('Mémoire pleine : active la synchronisation pour les photos',4000);return false}return true}
 function hydratePhotos(){document.querySelectorAll('img[data-ph]').forEach(el=>{const k=el.dataset.ph;getPhoto(k).then(src=>{if(src){el.src=src;el.hidden=false}})})}
 
 /* ================= Accès aux données ================= */
@@ -719,7 +719,13 @@ function bFiltered(){const q=S.bQ.toLowerCase().trim();return buildings().filter
 function bListHTML(){const ld=lastDoneMap(),L=bFiltered();if(!L.length)return '<p class="mut" style="padding:28px;text-align:center">Aucune copro ne correspond à ta recherche.</p>';
  const by={};L.forEach(b=>{(by[b.sector]=by[b.sector]||[]).push(b)});
  return cols(sectorsList().filter(s=>by[s]).map(s=>`<div class="gt"><span>${esc(s)}</span><span>${by[s].length}</span></div><div class="group">${by[s].map(b=>{const x=ld[b.id],st=freshState(b,ld);return `<button class="cell" onclick="App.openB('${b.id}')"><i class="fresh" style="background:${FRESH[st][0]}" title="${FRESH[st][1]}"></i><span class="txt"><b class="ell">${esc(b.label)}</b><small class="ell">${esc(addrLine(b))}</small></span><span class="val xs">${x?cap(agoTxt(daysAgo(x.date))):''}</span><span class="chev">${ic('right')}</span></button>`}).join('')}</div>`).join(''))}
-function initMap(){const el=$('#map');if(!el)return;if(!window.L){el.innerHTML='<p class="mut" style="padding:28px;text-align:center">Carte indisponible sans connexion.</p>';return}
+let leafletP=null;
+function loadLeaflet(){if(window.L)return Promise.resolve();if(leafletP)return leafletP;const CDN='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/',els=[];
+ const add=(tag,at)=>new Promise((ok,ko)=>{const e=document.createElement(tag);Object.assign(e,at);e.onload=ok;e.onerror=()=>ko(new Error('réseau'));els.push(e);document.head.appendChild(e)});
+ const lim=new Promise((_,ko)=>setTimeout(()=>ko(new Error('délai')),15000));
+ leafletP=Promise.race([Promise.all([add('link',{rel:'stylesheet',href:CDN+'leaflet.min.css'}),add('script',{src:CDN+'leaflet.min.js'})]).then(()=>{if(!window.L)throw new Error('absent')}),lim]).catch(e=>{leafletP=null;els.forEach(x=>x.remove());throw e});return leafletP}
+const MAP_OFF='<div style="padding:28px;text-align:center"><p class="mut">Carte indisponible sans connexion.</p><button class="btn sm" onclick="initMap()">Réessayer</button></div>';
+function initMap(){const el=$('#map');if(!el)return;if(!window.L){el.innerHTML='<p class="mut" style="padding:28px;text-align:center">Chargement de la carte…</p>';if(!S.mapWait){S.mapWait=true;loadLeaflet().then(()=>{S.mapWait=false;initMap()},()=>{S.mapWait=false;const e=$('#map');if(e)e.innerHTML=MAP_OFF})}return}
  if(S.map){try{S.map.remove()}catch(e){}}const ld=lastDoneMap(),map=L.map(el);S.map=map;
  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
  const pts=[];bFiltered().filter(b=>b.lat!=null).forEach(b=>{pts.push([b.lat,b.lng]);L.circleMarker([b.lat,b.lng],{radius:9,color:'#fff',weight:2.5,fillColor:FRESH[freshState(b,ld)][0],fillOpacity:1}).addTo(map).bindPopup(`<b>${esc(b.label)}</b>${esc(b.address||'')}<br><a href="#" onclick="App.openB('${b.id}');return false">Ouvrir la fiche</a>`)});
@@ -743,7 +749,7 @@ function ficheBody(id){const b=getB(id),c=conf(),hist=historyOf(id).slice(0,10),
  </div>
  ${reps.length?`<div class="gt">Signalements en cours</div><div class="group">${reps.map(repCell).join('')}</div>`:''}
  <div class="gt">Derniers passages</div><div class="group">${hist.length?hist.map(x=>{const q=getQ(x.date,x.staff,id);return cell({ico:'checkc',tone:'green',t:`${shortDate(x.date)}, ${esc(staffName(x.staff))}`,s:`<span class="tnum">${hhmm(x.t0)} à ${hhmm(x.t1)}</span>${x.checks&&x.checks.length?`<br>${x.checks.map(esc).join(', ')}`:''}${x.comment?`<br>« ${esc(x.comment)} »`:''}${q&&q.comment?`<br>${esc((DB['s:'+q.by]||{}).name||bossName())} : « ${esc(q.comment)} »`:''}`,v:q?`<span ${isPatron()?`onclick="App.rate('${x.date}','${x.staff}','${id}')"`:''}>${stars(q.stars)}</span>`:isPatron()?`<button class="btn sm" onclick="App.rate('${x.date}','${x.staff}','${id}')">${ic('star')}Noter</button>`:''})}).join(''):`<p class="mut" style="padding:16px;margin:0">Aucun passage enregistré pour l'instant.</p>`}</div>`}
-function repCell(r){const b=getB(r.b)||{label:'?'};return `<div class="cell" style="align-items:flex-start"><span class="ico red">${ic('alert')}</span><span class="txt"><b>${esc(b.label)}</b><small>${esc(staffName(r.staff))}, ${shortDate(r.date)} à ${hhmm(r.ts)}</small><p class="pre" style="margin:6px 0 0">${esc(r.text)}</p>${r.photo?`<img src="${r.photo}" alt="" style="width:100%;border-radius:12px;margin-top:8px">`:''}<button class="btn sm" style="margin-top:10px" onclick="App.resolve('${r.id}')">${ic('check')}Marquer comme réglé</button></span></div>`}
+function repCell(r){const b=getB(r.b)||{label:'?'};return `<div class="cell" style="align-items:flex-start"><span class="ico red">${ic('alert')}</span><span class="txt"><b>${esc(b.label)}</b><small>${esc(staffName(r.staff))}, ${shortDate(r.date)} à ${hhmm(r.ts)}</small><p class="pre" style="margin:6px 0 0">${esc(r.text)}</p>${r.photo?(typeof r.photo==='string'?`<img src="${esc(r.photo)}" alt="Photo du signalement" style="width:100%;border-radius:12px;margin-top:8px">`:`<img data-ph="ph:${esc(r.id)}" alt="Photo du signalement" hidden style="width:100%;border-radius:12px;margin-top:8px">`):''}<button class="btn sm" style="margin-top:10px" onclick="App.resolve('${r.id}')">${ic('check')}Marquer comme réglé</button></span></div>`}
 
 /* ================= Équipe ================= */
 function viewTeam(){const t=todayStr(),ld=lastDoneMap(),st=staff();let tDone=0,tAll=0,working=0;
@@ -1057,7 +1063,7 @@ const App={
  /* signalements */
  report(bid){const b=getB(bid)||{label:'?'};S.repPhoto=null;sheet(`<h2>Signaler un problème</h2><p>${esc(b.label)}</p>`,`<label class="field"><span>Que se passe-t-il ?</span><textarea id="rtxt" class="inp" rows="4" placeholder="Vitre cassée au 1er, porte du hall qui ne ferme plus…"></textarea></label><div id="rph" style="margin-top:10px"></div><div class="btnrow"><button class="btn" onclick="App.repPhoto()">${ic('camera')}Photo</button><button class="btn primary" onclick="App.saveReport('${bid}')">Envoyer au patron</button></div>`)},
  async repPhoto(){const d=await pickImage(800);if(!d)return;S.repPhoto=d;$('#rph').innerHTML=`<img src="${d}" alt="" style="width:100%;border-radius:14px">`},
- saveReport(bid){const t=$('#rtxt').value.trim();if(!t)return toast('Décris le problème en quelques mots');const id='r'+uid();put('r:'+id,{id,b:bid,staff:me().id,date:todayStr(),text:t,photo:S.repPhoto,done:false,ts:Date.now()});if(conf().nRep!==false)pushNotify(`Problème signalé à ${(getB(bid)||{label:'?'}).label}`,`${me().name} : ${t}`,['warning'],4);S.repPhoto=null;this.close();toast('Signalement envoyé au patron')},
+ async saveReport(bid){const t=$('#rtxt').value.trim();if(!t)return toast('Décris le problème en quelques mots');if(this._rep)return;this._rep=true;try{const id='r'+uid(),ph=S.repPhoto;let ok=false;if(ph){toast('Envoi de la photo…',6000);ok=await Promise.race([savePhoto('ph:'+id,ph),new Promise(r=>setTimeout(()=>r(true),6000))])}put('r:'+id,{id,b:bid,staff:me().id,date:todayStr(),text:t,photo:ok?Date.now():null,done:false,ts:Date.now()});if(conf().nRep!==false)pushNotify(`Problème signalé à ${(getB(bid)||{label:'?'}).label}`,`${me().name} : ${t}`,['warning'],4);S.repPhoto=null;this.close();toast(ph&&!ok?'Signalement envoyé, sans la photo (mémoire pleine)':'Signalement envoyé au patron')}finally{this._rep=false}},
  resolve(id){const r=DB['r:'+id];put('r:'+id,{...r,done:true,doneBy:me().id,doneAt:Date.now()});if($('#modal').innerHTML&&r)this.openB(r.b);toast('Marqué comme réglé')},
  /* historique */
  histNav(n){const d=new Date(S.histDate+'T12:00');d.setDate(d.getDate()+n);S.histDate=todayStr(d);render()},
@@ -1386,6 +1392,7 @@ function guideData(){const B=esc(bossName());return [
   [`J'ai terminé une copro par erreur.`,`Touche sa ligne dans le programme, puis <b>Remettre « à faire »</b>.`],
   [`J'ai reporté une copro par erreur.`,`Touche la ligne « Reportée », puis <b>Remettre au programme</b>.`],
   [`J'ai oublié mon mot de passe.`,`${B} peut le changer ou l'enlever dans <b>Plus</b>, <b>Équipe</b>.`],
+  [`L'appli s'ouvre-t-elle sans réseau ?`,`Oui, une fois qu'elle a été ouverte au moins une fois avec du réseau sur ce téléphone : tu retrouves ton programme même dans une cave ou un parking. Tes changements partent dès que le réseau revient (le nuage repasse au vert). La carte et les photos des copros ont besoin du réseau.`],
   [`La carte ne s'affiche pas.`,`Elle a besoin d'internet. Vérifie aussi que les copros ont une position GPS (fiche, <b>Enregistrer ma position</b>).`],
   [`L'appli ne trouve pas ma position.`,`Autorise la localisation pour Safari ou pour l'appli dans les réglages de l'iPhone, puis réessaie.`],
   [`J'ai envoyé un message par erreur.`,`Touche la bulle puis <b>Supprimer</b> : il disparaît pour tout le monde.`],
@@ -1424,7 +1431,7 @@ const Guide={
 /* ================= Démarrage ================= */
 function parseSetupHash(){const m=location.hash.match(/setup=([^&]+)/);if(!m)return;try{const c=JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1])))));if(c.url&&c.key&&c.team){const same=Sync.on()&&cfg.url===c.url&&cfg.key===c.key&&cfg.team===c.team;if(!same){cfg=c;ls.set('ccn_cfg',cfg);DB={};pending={};lastSync=null;ls.set('ccn_last',null);ls.set('ccn_pending',{});saveCache()}ls.set('ccn_me',null);S.bootMsg="Appli connectée, choisis ton profil"}}catch(e){}history.replaceState(null,'',location.pathname+location.search)}
 function touchIcon(){try{const c=document.createElement('canvas');c.width=c.height=180;const x=c.getContext('2d');if(!x)return;x.fillStyle='#1F5F8B';x.fillRect(0,0,180,180);const k=180/48;x.fillStyle='#fff';x.beginPath();[[5,37],[18.5,17],[26,27.5],[31.5,20],[43,37]].forEach(([a,b],i)=>i?x.lineTo(a*k,b*k):x.moveTo(a*k,b*k));x.closePath();x.fill();x.strokeStyle='#2E7D5B';x.lineWidth=3.4*k;x.lineCap='round';x.lineJoin='round';x.beginPath();x.moveTo(14.5*k,30.5*k);x.lineTo(18.7*k,34.7*k);x.lineTo(28*k,24.7*k);x.stroke();const l=document.createElement('link');l.rel='apple-touch-icon';l.href=c.toDataURL('image/png');document.head.appendChild(l)}catch(e){}}
-const APP_VERSION='3.8.0';
+const APP_VERSION='3.9.0';
 /* Version 3.5 : sur les anciennes données, le profil « Patron » devient « Simon » avec son mot de passe */
 function migrateBoss(){const s=DB['s:patron'];if(!s||s._del||s.role!=='patron'||s.name!=='Patron'||s.pin)return;putMany([['s:patron',{...s,name:'Simon',pin:'12345'}]],true)}
 const SPLASH_T0=Date.now();
@@ -1433,12 +1440,13 @@ let lastUpdCheck=0;
 async function checkUpdate(){if(!/^https?:$/.test(location.protocol))return false;lastUpdCheck=Date.now();try{const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),3500);const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store',signal:ctl.signal});clearTimeout(to);if(!r.ok)return false;const m=(await r.text()).match(/const APP_VERSION='([^']+)'/);if(!m||m[1]===APP_VERSION)return false;
  const tried=ls.get('ccn_upd',{});if(tried.v===m[1]&&Date.now()-tried.t<120000)return false;ls.set('ccn_upd',{v:m[1],t:Date.now()});ls.set('ccn_updated',m[1]);
  if($('#splash'))setSplash('Installation de la version '+m[1]+'…');else toast('Nouvelle version, mise à jour…',3000);await flush();setTimeout(()=>location.replace(location.pathname+'?v='+encodeURIComponent(m[1])),700);return true}catch(e){return false}}
-async function hideSplash(upd){const s=$('#splash');if(!s)return;if(upd&&await upd)return;const wait=Math.max(0,1700-(Date.now()-SPLASH_T0));setTimeout(()=>{s.classList.add('out');setTimeout(()=>s.remove(),500)},wait)}
+function registerSW(){try{if(!('serviceWorker' in navigator)||!/^https?:$/.test(location.protocol))return;navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{})}catch(e){}}
+async function hideSplash(upd){const s=$('#splash');if(!s)return;if(upd&&await Promise.race([upd,new Promise(r=>setTimeout(()=>r(false),2200))]))return;const wait=Math.max(0,1700-(Date.now()-SPLASH_T0));setTimeout(()=>{s.classList.add('out');setTimeout(()=>s.remove(),500)},wait)}
 async function boot(){applyTheme();try{const mq=matchMedia('(prefers-color-scheme:dark)');if(mq.addEventListener)mq.addEventListener('change',applyTheme);else if(mq.addListener)mq.addListener(applyTheme)}catch(e){}addEventListener('keydown',e=>{if(e.key==='Escape'&&S.guide)Guide.close()});setSplash('Recherche de mise à jour…');const upd=checkUpdate();parseSetupHash();addEventListener('hashchange',()=>{if(/setup=/.test(location.hash)){parseSetupHash();location.reload()}});touchIcon();S.sync=Sync.on()?'offline':'local';
  if(!Sync.on()&&!Object.keys(DB).some(k=>k.startsWith('b:')))putMany(seedRows(),true);
  if(!Sync.on()&&Object.keys(DB).some(k=>k.startsWith('b:'))&&!Object.keys(DB).some(k=>k.startsWith('st:')))putMany(seedRows().filter(([k])=>k.startsWith('st:')),true);
  if(!Sync.on())migrateBoss();
- render();upd.then(u=>{if(!u)setSplash(Sync.on()?'Synchronisation des données…':'Chargement…')});hideSplash(upd);if(S.bootMsg)toast(S.bootMsg,3500);
+ render();upd.then(u=>{if(!u)setSplash(Sync.on()?'Synchronisation des données…':'Chargement…')});hideSplash(upd);registerSW();if(S.bootMsg)toast(S.bootMsg,3500);
  if(ls.get('ccn_updated',null)===APP_VERSION){ls.set('ccn_updated',null);setTimeout(()=>toast('Appli mise à jour, version '+APP_VERSION,3500),1900)}
  if(/[?&]v=/.test(location.search))history.replaceState(null,'',location.pathname);
  if(Sync.on()){await flush();const n=await pull(!lastSync);if(n>=0&&!Object.keys(DB).some(k=>k.startsWith('b:')))putMany(seedRows(),true);else if(n>=0&&!Object.keys(DB).some(k=>k.startsWith('st:')))putMany(seedRows().filter(([k])=>k.startsWith('st:')),true);if(n>=0)migrateBoss();render()}
