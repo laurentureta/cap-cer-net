@@ -140,6 +140,7 @@ button.cell,a.cell,.cell.tap{cursor:pointer}
 /* Écran du jour */
 .notice{display:flex;gap:12px;align-items:flex-start;background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--amber);border-radius:var(--r);padding:12px 14px;margin-bottom:16px}
 .notice svg.i{color:var(--amber);margin-top:2px}.notice svg.i.pine{color:var(--pine)}.notice b{display:block;font-size:var(--fs-3)}.notice p{margin:2px 0 0;font-size:var(--fs-4)}
+.notice p b{display:inline;font-size:inherit}
 .strip{display:flex;gap:3px;margin:2px 0 8px}.strip i{flex:1;height:8px;border-radius:4px;background:var(--line)}
 .strip i.done{background:var(--pine)}.strip i.doing{background:var(--lake)}
 .stripmeta{display:flex;justify-content:space-between;font-size:var(--fs-3);color:var(--mut)}.stripmeta b{color:var(--ink)}
@@ -1854,7 +1855,7 @@ function swMessages(){try{if(!('serviceWorker' in navigator))return;navigator.se
 /* ================= Démarrage ================= */
 function parseSetupHash(){const m=location.hash.match(/setup=([^&]+)/);if(!m)return;try{const c=JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1])))));if(c.url&&c.key&&c.team){const same=Sync.on()&&cfg.url===c.url&&cfg.key===c.key&&cfg.team===c.team;if(!same){cfg=c;ls.set('ccn_cfg',cfg);DB={};pending={};lastSync=null;ls.set('ccn_last',null);ls.set('ccn_pending',{});saveCache()}ls.set('ccn_me',null);S.bootMsg="Appli connectée, choisis ton profil"}}catch(e){}history.replaceState(null,'',location.pathname+location.search)}
 function touchIcon(){try{const c=document.createElement('canvas');c.width=c.height=180;const x=c.getContext('2d');if(!x)return;const lg=conf().coLogo;if(lg){const im=new Image();im.onload=()=>{try{x.fillStyle='#fff';x.fillRect(0,0,180,180);const k=Math.min(148/im.width,148/im.height);x.drawImage(im,(180-im.width*k)/2,(180-im.height*k)/2,im.width*k,im.height*k);const l=document.createElement('link');l.rel='apple-touch-icon';l.href=c.toDataURL('image/png');document.head.appendChild(l)}catch(e){}};im.src=lg;return}x.fillStyle='#1F5F8B';x.fillRect(0,0,180,180);const k=180/48;x.fillStyle='#fff';x.beginPath();[[5,37],[18.5,17],[26,27.5],[31.5,20],[43,37]].forEach(([a,b],i)=>i?x.lineTo(a*k,b*k):x.moveTo(a*k,b*k));x.closePath();x.fill();x.strokeStyle='#2E7D5B';x.lineWidth=3.4*k;x.lineCap='round';x.lineJoin='round';x.beginPath();x.moveTo(14.5*k,30.5*k);x.lineTo(18.7*k,34.7*k);x.lineTo(28*k,24.7*k);x.stroke();const l=document.createElement('link');l.rel='apple-touch-icon';l.href=c.toDataURL('image/png');document.head.appendChild(l)}catch(e){}}
-const APP_VERSION='3.11.0';
+const APP_VERSION='3.11.1';
 /* Version 3.5 : sur les anciennes données, le profil « Patron » devient « Simon » avec son mot de passe */
 function migrateBoss(){const s=DB['s:patron'];if(!s||s._del||s.role!=='patron'||s.name!=='Patron'||s.pin)return;putMany([['s:patron',{...s,name:'Simon',pin:'12345'}]],true)}
 const SPLASH_T0=Date.now();
