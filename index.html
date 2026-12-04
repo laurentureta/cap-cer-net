@@ -692,7 +692,10 @@ function seedRows(){const rows=[];SEED.forEach((r,i)=>{const[label,place,address
 rows.push(['cfg',{start:'08:30',end:'16:00',pause:30,pauseHoliday:60,duration:45,travel:10,tasks:DEFAULT_TASKS,message:''}]);return rows}
 
 /* ================= Stockage & synchronisation ================= */
+const BUILTIN=/*CCN_BUILTIN*/{"url": "https://sdzufcmuzeyklvlxxxri.supabase.co", "key": "sb_publishable_3qtUOVcDkM4BxuBL9aKqfQ_t8-QOCLC", "team": "t3hz-8ha4-5psk-k33s"};
 let cfg=ls.get('ccn_cfg',{})||{};
+/* connexion intégrée : une appli neuve se relie toute seule à la base équipe (sauf si on l'a déconnectée exprès) */
+if(BUILTIN&&!(cfg.url&&cfg.key&&cfg.team)&&!ls.get('ccn_off',0)){cfg={url:BUILTIN.url,key:BUILTIN.key,team:BUILTIN.team};ls.set('ccn_cfg',cfg);ls.set('ccn_db',{});ls.set('ccn_pending',{});ls.set('ccn_last',null);ls.set('ccn_me',null);ls.set('ccn_autojoin',1)}
 let DB=ls.get('ccn_db',{})||{};
 let pending=ls.get('ccn_pending',{})||{};
 let lastSync=ls.get('ccn_last',null);
@@ -1421,11 +1424,11 @@ const App={
  fromLink(v){const m=String(v||'').match(/setup=([^&\s]+)/);if(!m||m[1].length<20)return;try{const c=JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1])))));if(!(c&&c.url&&c.key&&c.team))throw 0;$('#su').value=c.url;$('#sk').value=c.key;$('#st').value=c.team;const b=$('#sqlbox');if(b)b.textContent=sqlScript(c.team);S.viaLink=true;toast('Lien reconnu, appuie sur Connecter')}catch(e){toast("Ce lien n'est pas valide")}},
  async syncOn(){const url=$('#su').value.trim(),key=$('#sk').value.trim(),team=$('#st').value.trim();if(!url||!key||!team)return toast('Remplis les trois champs');if(team.length<6)return toast('Le code équipe doit faire au moins 6 caractères');if(!/^https:\/\//.test(url))return toast("L'adresse doit commencer par https://");
   const old=cfg;cfg={url,key,team};toast('Connexion en cours…',8000);
-  try{await Sync.upsert([{k:'ping',v:{t:Date.now(),by:(me()||{}).name||''}}]);const rows=await Sync.fetchSince(null);if(!rows.some(r=>r.k==='ping'))throw new Error('403 code équipe refusé');ls.set('ccn_cfg',cfg);
+  try{await Sync.upsert([{k:'ping',v:{t:Date.now(),by:(me()||{}).name||''}}]);const rows=await Sync.fetchSince(null);if(!rows.some(r=>r.k==='ping'))throw new Error('403 code équipe refusé');ls.set('ccn_cfg',cfg);ls.set('ccn_off',0);
    if(rows.some(r=>r.k.startsWith('b:'))){const myId=ls.get('ccn_me',null);DB={};rows.forEach(r=>DB[r.k]=r.v);lastSync=rows.reduce((m,r)=>r.updated_at>m?r.updated_at:m,'');ls.set('ccn_last',lastSync);saveCache();if(myId&&!DB['s:'+myId])ls.set('ccn_me',null);toast("Connecté, données de l'équipe chargées")}
    else{lastSync=null;pending={};putMany(Object.entries(DB).filter(([k])=>k!=='ping'),true);Object.keys(localStorage).filter(k=>k.startsWith('ccn_ph:')).forEach(k=>{const v=ls.get(k,null);if(v)pending[k.slice(4)]=v});ls.set('ccn_pending',pending);await flush();toast('Connecté, données envoyées vers la base')}
    setSync('ok');this.close();if(S.viaLink){S.viaLink=false;Chat.reset();ls.set('ccn_me',null)}render()}catch(e){cfg=old;toast(explainErr(e.message),7000)}},
- syncOff(){if(!confirm('Déconnecter ce téléphone de la base équipe ? Les données restent dans Supabase.'))return;cfg={};ls.set('ccn_cfg',cfg);pending={};ls.set('ccn_pending',pending);S.sync='local';this.close();render()},
+ syncOff(){if(!confirm('Déconnecter ce téléphone de la base équipe ? Les données restent dans Supabase.'))return;cfg={};ls.set('ccn_off',1);ls.set('ccn_cfg',cfg);pending={};ls.set('ccn_pending',pending);S.sync='local';this.close();render()},
  copyInvite(){const enc=encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify({url:cfg.url,key:cfg.key,team:cfg.team})))));copyText(location.origin+location.pathname+'#setup='+enc,"Lien copié, envoie-le en privé")},
  async checkUpd(){toast('Recherche de mise à jour…');if(!/^https?:$/.test(location.protocol))return toast('Ouvre l\'appli depuis son adresse internet pour la mettre à jour');ls.set('ccn_upd',{});if(!await checkUpdate()){await this.syncNow();toast('Tu as déjà la dernière version ('+APP_VERSION+')')}},
  exportJSON(){const o={};Object.keys(DB).forEach(k=>{if(!k.startsWith('ph:'))o[k]=DB[k]});download(`cap-cer-net_sauvegarde_${todayStr()}.json`,JSON.stringify({app:'cap-cer-net',v:1,date:Date.now(),data:o}),'application/json')},
@@ -1853,9 +1856,9 @@ function runGo(){if(S.go&&me()){const g=S.go;S.go=null;setTimeout(()=>App.go(g),
 function swMessages(){try{if(!('serviceWorker' in navigator))return;navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};if(d.type==='go'){if(deepGo(d.url))runGo()}else if(d.type==='resub')Push.sync(true)})}catch(e){}}
 
 /* ================= Démarrage ================= */
-function parseSetupHash(){const m=location.hash.match(/setup=([^&]+)/);if(!m)return;try{const c=JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1])))));if(c.url&&c.key&&c.team){const same=Sync.on()&&cfg.url===c.url&&cfg.key===c.key&&cfg.team===c.team;if(!same){cfg=c;ls.set('ccn_cfg',cfg);DB={};pending={};lastSync=null;ls.set('ccn_last',null);ls.set('ccn_pending',{});saveCache()}ls.set('ccn_me',null);S.bootMsg="Appli connectée, choisis ton profil"}}catch(e){}history.replaceState(null,'',location.pathname+location.search)}
+function parseSetupHash(){const m=location.hash.match(/setup=([^&]+)/);if(!m)return;try{const c=JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1])))));if(c.url&&c.key&&c.team){const same=Sync.on()&&cfg.url===c.url&&cfg.key===c.key&&cfg.team===c.team;if(!same){cfg=c;ls.set('ccn_cfg',cfg);ls.set('ccn_off',0);DB={};pending={};lastSync=null;ls.set('ccn_last',null);ls.set('ccn_pending',{});saveCache()}ls.set('ccn_me',null);S.bootMsg="Appli connectée, choisis ton profil"}}catch(e){}history.replaceState(null,'',location.pathname+location.search)}
 function touchIcon(){try{const c=document.createElement('canvas');c.width=c.height=180;const x=c.getContext('2d');if(!x)return;const lg=conf().coLogo;if(lg){const im=new Image();im.onload=()=>{try{x.fillStyle='#fff';x.fillRect(0,0,180,180);const k=Math.min(148/im.width,148/im.height);x.drawImage(im,(180-im.width*k)/2,(180-im.height*k)/2,im.width*k,im.height*k);const l=document.createElement('link');l.rel='apple-touch-icon';l.href=c.toDataURL('image/png');document.head.appendChild(l)}catch(e){}};im.src=lg;return}x.fillStyle='#1F5F8B';x.fillRect(0,0,180,180);const k=180/48;x.fillStyle='#fff';x.beginPath();[[5,37],[18.5,17],[26,27.5],[31.5,20],[43,37]].forEach(([a,b],i)=>i?x.lineTo(a*k,b*k):x.moveTo(a*k,b*k));x.closePath();x.fill();x.strokeStyle='#2E7D5B';x.lineWidth=3.4*k;x.lineCap='round';x.lineJoin='round';x.beginPath();x.moveTo(14.5*k,30.5*k);x.lineTo(18.7*k,34.7*k);x.lineTo(28*k,24.7*k);x.stroke();const l=document.createElement('link');l.rel='apple-touch-icon';l.href=c.toDataURL('image/png');document.head.appendChild(l)}catch(e){}}
-const APP_VERSION='3.11.1';
+const APP_VERSION='3.12.0';
 /* Version 3.5 : sur les anciennes données, le profil « Patron » devient « Simon » avec son mot de passe */
 function migrateBoss(){const s=DB['s:patron'];if(!s||s._del||s.role!=='patron'||s.name!=='Patron'||s.pin)return;putMany([['s:patron',{...s,name:'Simon',pin:'12345'}]],true)}
 const SPLASH_T0=Date.now();
@@ -1870,7 +1873,7 @@ async function boot(){applyTheme();brandSplash();try{const mq=matchMedia('(prefe
  if(!Sync.on()&&!Object.keys(DB).some(k=>k.startsWith('b:')))putMany(seedRows(),true);
  if(!Sync.on()&&Object.keys(DB).some(k=>k.startsWith('b:'))&&!Object.keys(DB).some(k=>k.startsWith('st:')))putMany(seedRows().filter(([k])=>k.startsWith('st:')),true);
  if(!Sync.on())migrateBoss();
- render();upd.then(u=>{if(!u)setSplash(Sync.on()?'Synchronisation des données…':'Chargement…')});hideSplash(upd);registerSW();swMessages();if(deepGo())history.replaceState(null,'',location.pathname);runGo();if(S.bootMsg)toast(S.bootMsg,3500);
+ render();upd.then(u=>{if(!u)setSplash(Sync.on()?'Synchronisation des données…':'Chargement…')});hideSplash(upd);registerSW();swMessages();if(deepGo())history.replaceState(null,'',location.pathname);runGo();if(ls.get('ccn_autojoin',0)){ls.set('ccn_autojoin',0);if(!S.bootMsg)S.bootMsg='Appli connectée à l\'équipe, choisis ton profil'}if(S.bootMsg)toast(S.bootMsg,3500);
  if(ls.get('ccn_updated',null)===APP_VERSION){ls.set('ccn_updated',null);setTimeout(()=>toast('Appli mise à jour, version '+APP_VERSION,3500),1900)}
  if(/[?&]v=/.test(location.search))history.replaceState(null,'',location.pathname);
  if(Sync.on()){await flush();const n=await pull(!lastSync);if(n>=0&&!Object.keys(DB).some(k=>k.startsWith('b:')))putMany(seedRows(),true);else if(n>=0&&!Object.keys(DB).some(k=>k.startsWith('st:')))putMany(seedRows().filter(([k])=>k.startsWith('st:')),true);if(n>=0)migrateBoss();render()}
